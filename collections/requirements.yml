@@ -1,0 +1,13 @@
+---
+# Published collection set for this playbook project.
+#
+# The versions are pinned exactly: these playbooks are validated against
+# these collection releases. Galaxy resolves the general collection and the
+# third-party transitive dependencies declared in each collection's galaxy.yml
+# (ak1ra_lab.general, ansible.posix, community.general, ansible.utils and
+# kubernetes.core); do not duplicate them here.
+collections:
+  - name: ak1ra_lab.network
+    version: "0.4.0"
+  - name: ak1ra_lab.certificate
+    version: "0.1.0"

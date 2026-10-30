@@ -1,0 +1,55 @@
+---
+# Example values for the mihomo_server group. Uncomment and adapt them, or
+# keep the real values in a private inventory. Do not put secrets here.
+#
+# Ansible loads group_vars by exact group name. This file matches the
+# `mihomo_server` group used by the example inventory and the playbook default.
+#
+# Generated credentials and client artifacts stay on the controller. Point the
+# role at the inventory tree so Ansible auto-loads the credentials on later
+# runs instead of regenerating them.
+mihomo_server_host_vars_file: >-
+  {{ inventory_dir }}/host_vars/{{ inventory_hostname }}/mihomo_server.yml
+mihomo_server_local_artifacts_dir: >-
+  {{ inventory_dir }}/../config/client_outbounds
+
+# ── Server identity ─────────────────────────────────────────────────────────
+#
+# Set these per host (host_vars) in a real inventory:
+# mihomo_server_hostname: node01.example.com
+# mihomo_server_region: US
+
+# ── TLS material ────────────────────────────────────────────────────────────
+#
+# TLS is inventory data: the network collection never issues certificates.
+#
+# Manual TLS (the default): point the listeners at a pair readable by the
+# mihomo service user. Set these in host_vars or uncomment them here:
+# mihomo_server_tls_certificate_path: /etc/ssl/private/{{ mihomo_server_hostname }}/fullchain.pem
+# mihomo_server_tls_key_path: /etc/ssl/private/{{ mihomo_server_hostname }}/privkey.pem
+#
+# Certbot-managed TLS: playbooks/mihomo_server_certbot.yml derives the
+# source paths and the renewal hook from certbot_config_dir and the lineage.
+# That playbook sets:
+#   mihomo_server_tls_source_certificate_path
+#   mihomo_server_tls_source_key_path
+#   mihomo_server_tls_renewal_hook_enabled: true
+#   mihomo_server_tls_renewal_hook_path
+# The lineage defaults to mihomo_server_hostname; override
+# mihomo_server_tls_certbot_lineage for a wildcard or differently named
+# certificate. Do not enable the source pair or the hook here: manual TLS
+# playbooks use the same group and would otherwise require a certbot lineage.
+
+# ── certbot (only used by the composition playbooks) ────────────────────────
+#
+# Keep credentials in Ansible Vault. The DNS provider defaults to Cloudflare;
+# set certbot_dns_provider and certbot_dns_credentials for another provider.
+# certbot_email: admin@example.com
+# certbot_challenge: dns-01
+# certbot_dns_provider: cloudflare
+# certbot_dns_credentials:
+#   dns_cloudflare_api_token: "{{ vault_cloudflare_api_token }}"
+# certbot_certificates:
+#   - name: "{{ mihomo_server_hostname }}"
+#     domains:
+#       - "{{ mihomo_server_hostname }}"

@@ -1,0 +1,52 @@
+---
+# mihomo server with certbot-managed TLS.
+#
+# Thin composition, in order:
+#   - ak1ra_lab.certificate.certbot obtains or renews the lineage;
+#   - ak1ra_lab.network.mihomo_install deploys the static binary (the install
+#     role's restart hook points at the server role's handler);
+#   - ak1ra_lab.network.mihomo_server owns the service, listeners, generated
+#     credentials and client artifacts.
+#
+# The TLS source paths and the renewal deploy hook are inventory data, not
+# playbook logic. Set them in inventory/group_vars/mihomo_server.yml (or
+# host_vars) from certbot_config_dir and the lineage name; the example group
+# vars in this repository enable the copy and hook:
+#
+#   mihomo_server_tls_source_certificate_path: >-
+#     {{ certbot_config_dir | default('/etc/letsencrypt') }}/live/<lineage>/fullchain.pem
+#   mihomo_server_tls_source_key_path: >-
+#     {{ certbot_config_dir | default('/etc/letsencrypt') }}/live/<lineage>/privkey.pem
+#   mihomo_server_tls_renewal_hook_enabled: true
+#   mihomo_server_tls_renewal_hook_path: >-
+#     {{ certbot_config_dir | default('/etc/letsencrypt') }}/renewal-hooks/deploy/mihomo-server.sh
+#
+# Configure certbot_email, certbot_certificates and the challenge/provider in
+# inventory too. The lineage defaults to mihomo_server_hostname; override
+# mihomo_server_tls_certbot_lineage for a wildcard or otherwise different
+# certificate name.
+
+- name: mihomo server with certbot-managed TLS
+  hosts: "{{ playbook_hosts | default('mihomo_server') }}"
+  become: true
+  gather_facts: true
+  vars:
+    # The lineage defaults to the server hostname. Override
+    # mihomo_server_tls_certbot_lineage for a wildcard or a differently named
+    # certificate.
+    mihomo_server_tls_certbot_lineage_resolved: >-
+      {{ mihomo_server_tls_certbot_lineage
+         | default(mihomo_server_hostname | default(ansible_facts['fqdn'])) }}
+    mihomo_server_tls_source_certificate_path: >-
+      {{ certbot_config_dir | default('/etc/letsencrypt') }}/live/{{ mihomo_server_tls_certbot_lineage_resolved }}/fullchain.pem
+    mihomo_server_tls_source_key_path: >-
+      {{ certbot_config_dir | default('/etc/letsencrypt') }}/live/{{ mihomo_server_tls_certbot_lineage_resolved }}/privkey.pem
+    mihomo_server_tls_renewal_hook_enabled: true
+    mihomo_server_tls_renewal_hook_path: >-
+      {{ certbot_config_dir | default('/etc/letsencrypt') }}/renewal-hooks/deploy/mihomo-server.sh
+  roles:
+    - role: ak1ra_lab.certificate.certbot
+    - role: ak1ra_lab.network.mihomo_install
+      vars:
+        mihomo_install_restart_handler: systemctl restart mihomo.service
+    - role: ak1ra_lab.network.mihomo_server

@@ -1,0 +1,14 @@
+---
+profile: production
+
+exclude_paths:
+  - .git/
+  - .venv/
+  - .agents/
+  - collections/
+  - config/
+  - inventory/host_vars/
+
+# Migrated playbook names start with the lowercase FQCN/role name they compose.
+skip_list:
+  - name[casing]

@@ -1,0 +1,22 @@
+[project]
+name = "ansible-playbooks-services"
+version = "0.1.0"
+description = "Network and certificate playbooks for the ak1ra_lab Ansible collections"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+# Shared controller runtime. distlib lets ansible-galaxy read galaxy.yml when
+# installing collections from local source checkouts.
+ansible = [
+    "ansible-core>=2.19.12",
+    "distlib>=0.4.4",
+]
+lint = [
+    { include-group = "ansible" },
+    "ansible-lint>=26.8.0",
+    "pre-commit>=4.2.0",
+]
