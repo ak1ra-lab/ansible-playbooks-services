@@ -1,0 +1,4 @@
+---
+# Site-wide, non-secret variables shared by every playbook belong here.
+# Keep real inventory data in a private inventory and secrets in Ansible Vault.
+{}

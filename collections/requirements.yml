@@ -1,0 +1,9 @@
+---
+# Published collection set for this playbook project.
+#
+# The version is pinned exactly: these playbooks are validated against this
+# collection release. Galaxy resolves the transitive dependencies declared in
+# ak1ra_lab.general's galaxy.yml (ansible.posix and community.general).
+collections:
+  - name: ak1ra_lab.general
+    version: "0.4.0"

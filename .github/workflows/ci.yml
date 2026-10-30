@@ -1,0 +1,45 @@
+---
+# Playbook CI: install the pinned collections, lint, and syntax-check every
+# playbook (including the nested apt_install and go_build recipes).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  lint:
+    name: Lint and syntax
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install uv
+        uses: astral-sh/setup-uv@18d369b23da25a81e9458561248e1aafff6a70fa # v10.3.1
+      - name: Sync the lint dependencies
+        run: uv sync --locked --no-dev --group lint
+      - name: Install collections from Galaxy
+        run: uv run ansible-galaxy collection install -r collections/requirements.yml -p collections
+      - name: Run ansible-lint
+        run: uv run ansible-lint
+      - name: Syntax-check every playbook
+        run: |
+          mapfile -t playbooks < <(find playbooks -name '*.yml' | sort)
+          uv run ansible-playbook --syntax-check "${playbooks[@]}"

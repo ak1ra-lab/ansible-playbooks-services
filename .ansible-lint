@@ -1,0 +1,13 @@
+---
+profile: production
+
+exclude_paths:
+  - .git/
+  - .venv/
+  - .agents/
+  - collections/
+  - inventory/host_vars/
+
+# Playbook names intentionally start with the FQCN of the role they compose.
+skip_list:
+  - name[casing]
