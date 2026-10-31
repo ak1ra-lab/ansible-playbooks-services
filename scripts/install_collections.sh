@@ -6,14 +6,12 @@
 #           Galaxy resolves the transitive dependencies declared in each
 #           collection's galaxy.yml.
 #
-#   local   Install the third-party dependencies from
-#           collections/requirements-deps.yml, then install the sibling
-#           ak1ra_lab.general checkout with --no-deps.
-#
-# The local mode exists only for local co-development. It is explicitly not
-# used by CI or release workflows.
+#   local   Install the sibling ak1ra_lab.general checkout. Its galaxy.yml
+#           dependencies are resolved from Galaxy, while already installed
+#           collections are left in place. Local mode is only for local
+#           co-development and is never used by CI or release workflows.
 
-set -o errexit -o nounset -o pipefail
+set -o errexit -o nounset
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 collections_dir="${project_root}/collections"
@@ -23,7 +21,6 @@ mode="${1:?Usage: $0 <galaxy|local>}"
 case "${mode}" in
     galaxy)
         "${galaxy_bin}" collection install \
-            --force \
             --requirements-file "${collections_dir}/requirements.yml" \
             --collections-path "${collections_dir}"
         ;;
@@ -35,15 +32,10 @@ case "${mode}" in
             exit 1
         fi
 
-        # --no-deps below means these must be installed explicitly first.
+        # --force rebuilds the local checkout; its already-installed Galaxy
+        # dependencies are left in place.
         "${galaxy_bin}" collection install \
             --force \
-            --requirements-file "${collections_dir}/requirements-deps.yml" \
-            --collections-path "${collections_dir}"
-
-        "${galaxy_bin}" collection install \
-            --force \
-            --no-deps \
             --collections-path "${collections_dir}" \
             "${general}"
         ;;

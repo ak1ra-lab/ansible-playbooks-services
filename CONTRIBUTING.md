@@ -32,9 +32,9 @@ just collections-install-local
 GENERAL_COLLECTION=/path/to/ansible-collection-general just collections-install-local
 ```
 
-Local mode is only for development. It installs
-`collections/requirements-deps.yml` and then the local
-`../ansible-collection-general` checkout with `--no-deps`. Do not use it in CI,
+Local mode is only for development. It installs the local
+`../ansible-collection-general` checkout with `--force`; Galaxy resolves the
+dependencies declared in that checkout's `galaxy.yml`. Do not use it in CI,
 release workflows, or committed requirements.
 
 ## Running a playbook

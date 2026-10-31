@@ -30,9 +30,9 @@ the URL is a fallback, not the normal workflow.
   and do not silently change privilege or connection behavior.
 - `collections/requirements.yml` pins `ak1ra_lab.general` to exactly `0.4.0`;
   do not loosen it. Galaxy resolves transitive deps, so do not duplicate them.
-- `collections/requirements-deps.yml` and `just collections-install-local` are
-  only for the local sibling-checkout overlay; `GENERAL_COLLECTION` overrides
-  the path.
+- `just collections-install-local` is only for the local sibling-checkout
+  overlay; it installs the checkout with `--force` and resolves its `galaxy.yml`
+  dependencies. `GENERAL_COLLECTION` overrides the path.
 - The local overlay must never appear in CI, release workflows, tests, docs, or
   the published requirements; use `just collections-install` otherwise.
 - `collections/ansible_collections/` is generated and ignored.

@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- `just collections-install-local` now installs the sibling
+  `ak1ra_lab.general` checkout with `--force` and lets Galaxy resolve the
+  dependencies declared in its `galaxy.yml`. The separate
+  `collections/requirements-deps.yml` file is no longer needed.
+- The `distlib` development dependency was removed; `galaxy.yml` uses
+  `build_ignore`, not the legacy `manifest` key.
+
 ## [0.1.0] - 2026-10-30
 
 ### Added
