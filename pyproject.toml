@@ -9,11 +9,9 @@ dependencies = []
 package = false
 
 [dependency-groups]
-# Shared controller runtime. distlib lets ansible-galaxy read galaxy.yml when
-# installing collections from local source checkouts.
+# Ansible controller runtime. ansible-lint also depends on ansible-core.
 ansible = [
     "ansible-core>=2.19.12",
-    "distlib>=0.4.4",
 ]
 lint = [
     { include-group = "ansible" },

@@ -100,27 +100,21 @@ source = { virtual = "." }
 ansible = [
     { name = "ansible-core", version = "2.19.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "ansible-core", version = "2.21.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "distlib" },
 ]
 lint = [
     { name = "ansible-core", version = "2.19.14", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "ansible-core", version = "2.21.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "ansible-lint" },
-    { name = "distlib" },
     { name = "pre-commit" },
 ]
 
 [package.metadata]
 
 [package.metadata.requires-dev]
-ansible = [
-    { name = "ansible-core", specifier = ">=2.19.12" },
-    { name = "distlib", specifier = ">=0.4.4" },
-]
+ansible = [{ name = "ansible-core", specifier = ">=2.19.12" }]
 lint = [
     { name = "ansible-core", specifier = ">=2.19.12" },
     { name = "ansible-lint", specifier = ">=26.8.0" },
-    { name = "distlib", specifier = ">=0.4.4" },
     { name = "pre-commit", specifier = ">=4.2.0" },
 ]
 
