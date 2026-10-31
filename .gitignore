@@ -353,7 +353,12 @@ importer_result.json
 *.tar.gz
 
 # Local inventory data, generated credentials, and local configuration
-inventory/host_vars/
+inventory/*
+**/host_vars/**/*.yml
+**/host_vars/**/*.yaml
+**/group_vars/**/*.yml
+**/group_vars/**/*.yaml
+
 config/
 credentials/
 .env
