@@ -25,6 +25,7 @@ syntax:
 
 # Lint every playbook
 lint:
+    @test -d collections/ansible_collections || { echo "Run 'just collections-install' or 'just collections-install-local' first." >&2; exit 1; }
     uv run ansible-lint
 
 # Run one playbook by name without the .yml suffix,

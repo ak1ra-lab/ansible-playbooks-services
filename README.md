@@ -17,7 +17,6 @@ ansible-playbooks-services/
   ansible.cfg
   collections/
     requirements.yml          # published collections, exact pins
-    requirements-deps.yml     # third-party deps for the local overlay
   inventory/
     hosts.yml
     group_vars/
@@ -89,14 +88,17 @@ local checkouts into the project collection tree:
 just collections-install-local
 ```
 
-The script installs `collections/requirements-deps.yml` first, then installs
-these checkouts with `--no-deps`:
+The script installs these checkouts in dependency order with `--force`:
 
 ```text
 ../ansible-collection-general
 ../ansible-collection-certificate
 ../ansible-collection-network
 ```
+
+Galaxy resolves each checkout's `galaxy.yml` dependencies and leaves already
+installed collections in place. Order matters: general must be present before
+certificate and network resolve it.
 
 Override the paths when the checkouts live elsewhere:
 

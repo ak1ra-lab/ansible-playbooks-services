@@ -31,8 +31,9 @@ the URL is a fallback, not the normal workflow.
   when needed; do not silently change privilege or connection behavior.
 - `collections/requirements.yml` pins `ak1ra_lab.network` to exactly `0.4.0`
   and `ak1ra_lab.certificate` to exactly `0.1.0`; do not loosen or duplicate deps.
-- `collections/requirements-deps.yml` and `just collections-install-local` are
-  only for the local sibling-checkout overlay; `GENERAL_COLLECTION`,
+- `just collections-install-local` is only for the local sibling-checkout
+  overlay; it installs the checkouts in dependency order with `--force` and
+  resolves their `galaxy.yml` dependencies. `GENERAL_COLLECTION`,
   `CERTIFICATE_COLLECTION`, and `NETWORK_COLLECTION` override the paths.
 - The local overlay must never appear in CI, release workflows, tests, docs, or
   the published requirements; use `just collections-install` otherwise.

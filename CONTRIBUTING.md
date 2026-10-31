@@ -37,9 +37,9 @@ NETWORK_COLLECTION=/path/to/ansible-collection-network \
 just collections-install-local
 ```
 
-Local mode is only for development. It installs
-`collections/requirements-deps.yml` and then the local checkouts with
-`--no-deps`. Do not use it in CI, release workflows, or committed
+Local mode is only for development. It installs the local checkouts in
+dependency order with `--force`; Galaxy resolves the dependencies declared in
+their `galaxy.yml` files. Do not use it in CI, release workflows, or committed
 requirements.
 
 ## Running a playbook

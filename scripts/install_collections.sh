@@ -4,18 +4,15 @@
 #
 #   galaxy  Install the exact pinned set from collections/requirements.yml.
 #           Galaxy resolves the transitive dependencies declared in each
-#           collection's galaxy.yml (ak1ra_lab.general, ansible.posix,
-#           community.general, ansible.utils and kubernetes.core).
+#           collection's galaxy.yml.
 #
-#   local   Install the third-party dependencies from
-#           collections/requirements-deps.yml, then install the sibling
-#           general, certificate and network checkouts with --no-deps.
-#
-# The local mode exists only for local co-development while the pinned
-# collection releases are unpublished. It is explicitly not used by CI or
-# release workflows.
+#   local   Install the sibling general, certificate and network checkouts in
+#           dependency order. Their galaxy.yml dependencies are resolved from
+#           Galaxy, while already installed collections are left in place.
+#           Local mode is only for local co-development and is never used by
+#           CI or release workflows.
 
-set -o errexit -o nounset -o pipefail
+set -o errexit -o nounset
 
 project_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 collections_dir="${project_root}/collections"
@@ -25,7 +22,6 @@ mode="${1:?Usage: $0 <galaxy|local>}"
 case "${mode}" in
     galaxy)
         "${galaxy_bin}" collection install \
-            --force \
             --requirements-file "${collections_dir}/requirements.yml" \
             --collections-path "${collections_dir}"
         ;;
@@ -33,7 +29,7 @@ case "${mode}" in
         general="${GENERAL_COLLECTION:-${project_root}/../ansible-collection-general}"
         certificate="${CERTIFICATE_COLLECTION:-${project_root}/../ansible-collection-certificate}"
         network="${NETWORK_COLLECTION:-${project_root}/../ansible-collection-network}"
-        collections=("${general}" "${certificate}" "${network}")
+        declare -a collections=("${general}" "${certificate}" "${network}")
 
         for collection in "${collections[@]}"; do
             if [[ ! -d "${collection}" ]]; then
@@ -42,17 +38,16 @@ case "${mode}" in
             fi
         done
 
-        # --no-deps below means these must be installed explicitly first.
-        "${galaxy_bin}" collection install \
-            --force \
-            --requirements-file "${collections_dir}/requirements-deps.yml" \
-            --collections-path "${collections_dir}"
-
-        "${galaxy_bin}" collection install \
-            --force \
-            --no-deps \
-            --collections-path "${collections_dir}" \
-            "${collections[@]}"
+        # Dependency order matters: general must be installed before
+        # certificate and network resolve it from galaxy.yml. --force rebuilds
+        # each local checkout; already-installed Galaxy dependencies are left
+        # in place.
+        for collection in "${collections[@]}"; do
+            "${galaxy_bin}" collection install \
+                --force \
+                --collections-path "${collections_dir}" \
+                "${collection}"
+        done
         ;;
     *)
         echo "Usage: $0 <galaxy|local>" >&2
