@@ -32,4 +32,4 @@
     - role: ak1ra_lab.network.mihomo_install
       vars:
         mihomo_install_restart_handler: systemctl restart mihomo.service
-    - ak1ra_lab.network.mihomo_server
+    - role: ak1ra_lab.network.mihomo_server
