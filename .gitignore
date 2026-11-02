@@ -326,44 +326,38 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# ---------------------------------------------------------------------------
-# Project-specific rules (playbook project)
-
-# Ansible controller state and local scratch space
+# The default root path for Ansible config files on the controller
 .ansible/
-.molecule/
-.cache/
-.venv/
-.tox/
-.ruff_cache/
-.mypy_cache/
-.pytest_cache/
-*.log
+
+# Retry files generated for failed Ansible playbook runs
 *.retry
-*.vault
-**/vault.yml
 
-# Installed collections; the requirement files stay tracked
-collections/ansible_collections/
+# Ansible Molecule
+.molecule/
 
-# Generated documentation and build/import artifacts
-site/
-dist/
+# antsibull-changelog plugin cache
+changelogs/.plugin-cache.yaml
+
+# Galaxy build/import artifacts
 importer_result.json
-*.tar.gz
 
-# Local inventory data, generated credentials, and local configuration
+# Ansible playbook project collections
+collections/*
+!collections/requirements.yml
+
+# Ansible inventory
 inventory/*
-**/host_vars/**/*.yml
-**/host_vars/**/*.yaml
-**/group_vars/**/*.yml
-**/group_vars/**/*.yaml
+!inventory/hosts.yml
 
+# Ansible host_vars / group_vars
+host_vars/
+group_vars/
+
+# General configuration file and examples folder
 config/
 credentials/
-.env
-*.env
+examples/
 
-# LLM session records
+## LLM
 .agents/plans/
 .agents/sessions/
