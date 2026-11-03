@@ -1,0 +1,55 @@
+---
+# https://packages.sury.org/php/
+# $ curl -sL https://packages.sury.org/php/apt.gpg | gpg
+# pub   rsa3072 2019-03-18 [SC] [expires: 2028-02-04]
+#       1505 8500 A023 5D97 F5D1 0063 B188 E2B6 95BD 4743
+# uid           DEB.SURY.ORG Automatic Signing Key <deb@sury.org>
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - php-sury
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    php_version: "8.5"
+    apt_repository_name: php-sury
+    apt_repository_uris:
+      - https://packages.sury.org/php/
+    apt_repository_suites:
+      - "{{ ansible_facts['distribution_release'] }}"
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://packages.sury.org/php/apt.gpg
+      dest: /etc/apt/keyrings/sury-php.asc
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          site: packages.sury.org
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: packages.sury.org
+    apt_packages: []
+    # "php{{ php_version }}-cli", "php{{ php_version }}-fpm", "php{{ php_version }}-common"
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

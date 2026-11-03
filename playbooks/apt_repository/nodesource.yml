@@ -1,0 +1,55 @@
+---
+# https://github.com/nodesource/distributions
+# $ curl -sL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg
+# pub   rsa2048 2016-05-23 [SC]
+#       6F71 F525 2828 41EE DAF8 51B4 2F59 B5F9 9B1B E0B4
+# uid           NSolid <nsolid-gpg@nodesource.com>
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - nodesource
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    nodejs_major: "24"
+    apt_repository_name: nodesource
+    apt_repository_uris:
+      - "https://deb.nodesource.com/node_{{ nodejs_major }}.x"
+    apt_repository_suites:
+      - nodistro
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key
+      dest: /etc/apt/keyrings/nodesource.gpg
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          site: deb.nodesource.com
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: deb.nodesource.com
+    apt_packages:
+      - nodejs
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package
