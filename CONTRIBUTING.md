@@ -1,13 +1,13 @@
 # Contributing
 
-Contributions to the services playbooks are welcome. Read
+Contributions to the ak1ra-lab playbooks are welcome. Read
 [AGENTS.md](AGENTS.md) for the repository rules and the
 [Code of Conduct](CODE_OF_CONDUCT.md) before opening an issue or pull request.
 
 This repository is a playbook project. Reusable role, module, filter, and
 lookup behavior belongs in the corresponding `ak1ra_lab` collection, not here.
-The network and certificate collections are libraries; this project composes
-them.
+The network and certificate collections are libraries; the infrastructure
+recipes compose the general collection.
 
 ## Local setup
 
@@ -16,6 +16,9 @@ Requirements:
 - `uv`
 - `just`
 - `bash`, `curl`, and `jq` for `scripts/acme-dns-register.sh` (optional)
+- Go on the host used for `go_build` recipes (optional otherwise)
+- `jq`, `tar`, and `curl` or `wget` for `scripts/python-build-standalone.sh`
+  (optional)
 - Podman only if you add a container-based service or run collection Molecule
   scenarios; the shipped playbooks do not need it
 
@@ -40,23 +43,30 @@ just collections-install-local
 Local mode is only for development. It installs the local checkouts in
 dependency order with `--force`; Galaxy resolves the dependencies declared in
 their `galaxy.yml` files. Do not use it in CI, release workflows, or committed
-requirements.
+requirements. The `apt_repository` recipes currently require the local general
+checkout until `ak1ra_lab.general 0.5.0` is published.
 
 ## Running a playbook
 
-Pass the name under `playbooks/` without `.yml`:
+Run `ansible-playbook` directly from the repository root; the project
+`ansible.cfg` supplies the collection and inventory paths:
 
 ```shell
-just run mihomo_server
-just run mihomo_client
-just run certbot
-just run mihomo_server_certbot
+ansible-playbook playbooks/mihomo_server.yml
+ansible-playbook playbooks/mihomo_client.yml
+ansible-playbook playbooks/certbot.yml
+ansible-playbook playbooks/mihomo_server_certbot.yml
+ansible-playbook playbooks/apt_repository/grafana.yml
+ansible-playbook playbooks/docker-vps.yml
+ansible-playbook playbooks/go_build/caddy-build.yml
 ```
 
 Use `playbook_hosts` to target an inventory group or host:
 
 ```shell
-just run mihomo_server -e playbook_hosts=mihomo_server
+ansible-playbook playbooks/mihomo_server.yml -e playbook_hosts=mihomo_server
+ansible-playbook playbooks/apt_repository/grafana.yml -e playbook_hosts=debian
+ansible-playbook playbooks/docker-vps.yml -e playbook_hosts=docker
 ```
 
 Most playbooks use `become: true` and modify the host network or service
@@ -86,7 +96,8 @@ just all
 ```
 
 `just lint` runs `ansible-lint` with the production profile. `just syntax`
-recurses over every YAML playbook under `playbooks/`. CI installs
+recurses over every YAML playbook under `playbooks/`, including the nested
+`apt_repository`, `go_build`, and `github_releases` recipes. CI installs
 `collections/requirements.yml` from Galaxy and runs the equivalent commands.
 
 For a documentation-only change, `just lint` and `just syntax` are still cheap
@@ -95,7 +106,8 @@ and catch YAML or inventory mistakes. If you touch a script, run its own
 
 ## Adding or changing a playbook
 
-- Keep the existing path and name unless a rename is unavoidable.
+- Keep the existing path and name unless a rename is unavoidable; the recipes
+  are used from muscle memory and from other automation.
 - Compose existing collection roles rather than copying their tasks.
 - Use FQCNs and keep `playbook_hosts` overridable with the underscore group
   name.
@@ -105,6 +117,8 @@ and catch YAML or inventory mistakes. If you touch a script, run its own
   repository first.
 - Keep `playbooks/mihomo_server.yml` free of certbot orchestration; the
   certbot composition is a separate entry point.
+- Preserve relative imports such as the Docker playbooks importing the Debian
+  base profiles.
 
 ## Commits and pull requests
 

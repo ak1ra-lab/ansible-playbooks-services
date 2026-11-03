@@ -1,7 +1,7 @@
 [project]
 name = "ansible-playbooks-services"
 version = "0.1.0"
-description = "Network and certificate playbooks for the ak1ra_lab Ansible collections"
+description = "Infrastructure, network, and certificate playbooks for the ak1ra_lab Ansible collections"
 requires-python = ">=3.11"
 dependencies = []
 

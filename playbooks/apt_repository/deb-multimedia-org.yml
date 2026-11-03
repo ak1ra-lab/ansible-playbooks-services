@@ -1,0 +1,51 @@
+---
+# https://deb-multimedia.org/
+# The keyring package contains a global trusted.gpg.d key and a
+# Signed-By-oriented keyring. Extract only the latter.
+# https://www.deb-multimedia.org/pool/main/d/deb-multimedia-keyring/deb-multimedia-keyring_2024.9.1_all.deb
+# sha256:8dc6cbb266c701cfe58bd1d2eb9fe2245a1d6341c7110cfbfe3a5a975dcf97ca
+# pub   rsa4096 2014-03-05 [SC]
+#       A401 FF99 368F A1F9 8152 DE75 5C80 8C2B 6555 8117
+# uid           Christian Marillat <marillat@debian.org>
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - deb-multimedia-org
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: deb-multimedia-org
+    apt_repository_uris:
+      - https://www.deb-multimedia.org
+    apt_repository_suites:
+      - "{{ ansible_facts['distribution_release'] }}"
+    apt_repository_components:
+      - main
+      - non-free
+    apt_repository_keyring:
+      deb: https://www.deb-multimedia.org/pool/main/d/deb-multimedia-keyring/deb-multimedia-keyring_2024.9.1_all.deb
+      member: usr/share/keyrings/deb-multimedia-keyring.pgp
+      checksum: "sha256:8dc6cbb266c701cfe58bd1d2eb9fe2245a1d6341c7110cfbfe3a5a975dcf97ca"
+      dest: /etc/apt/keyrings/deb-multimedia.gpg
+    apt_packages: []
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

@@ -1,0 +1,58 @@
+---
+# https://pkg.cloudflare.com/index.html
+# The keyring URL now serves the 2025 Cloudflare packaging key.
+# $ curl -sL https://pkg.cloudflare.com/cloudflare-main.gpg | gpg
+# pub   rsa4096 2025-10-23 [SC]
+#       CC94 B39C 77AE 7342 A68B 8962 8A68 2D30 8D4E 5E73
+# uid           CloudFlare Software Packaging 2025 <help@cloudflare.com>
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - cloudflared
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: cloudflared
+    apt_repository_uris:
+      - https://pkg.cloudflare.com/cloudflared
+    apt_repository_suites:
+      - any
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://pkg.cloudflare.com/cloudflare-main.gpg
+      dest: /etc/apt/keyrings/cloudflare.gpg
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          release:
+            origin: cloudflared
+            codename: any
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - origin: cloudflared
+          codename: any
+    apt_packages:
+      - cloudflared
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

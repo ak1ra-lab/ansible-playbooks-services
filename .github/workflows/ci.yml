@@ -1,6 +1,6 @@
 ---
 # Playbook CI: install the pinned collections, lint, and syntax-check every
-# playbook.
+# playbook, including the nested apt_repository and go_build recipes.
 name: CI
 
 on:

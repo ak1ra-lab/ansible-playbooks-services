@@ -1,0 +1,57 @@
+---
+# https://github.com/cli/cli/blob/trunk/docs/install_linux.md#debian
+# The keyring file contains the old and the current signing key:
+# $ curl -sL https://cli.github.com/packages/githubcli-archive-keyring.gpg | gpg
+# pub   rsa4096 2022-09-06 [SC] [expired: 2026-09-05]
+#       2C61 0620 1985 B60E 6C7A C873 23F3 D4EA 7571 6059
+# pub   rsa4096 2026-04-07 [SC]
+#       7F38 BBB5 9D06 4DBC B3D8 4D72 5612 B364 6231 3325
+# uid           GitHub CLI <opensource+cli@github.com>
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - github-cli
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: github-cli
+    apt_repository_uris:
+      - https://cli.github.com/packages
+    apt_repository_suites:
+      - stable
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://cli.github.com/packages/githubcli-archive-keyring.gpg
+      dest: /etc/apt/keyrings/githubcli-archive-keyring.gpg
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          site: cli.github.com
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: cli.github.com
+    apt_packages:
+      - gh
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

@@ -1,0 +1,55 @@
+---
+# https://github.com/zabbly/incus
+# https://pkgs.zabbly.com/
+# $ curl -sL https://pkgs.zabbly.com/key.asc | gpg
+# pub   rsa3072 2023-08-23 [SC] [expires: 2030-08-17]
+#       4EFC 5906 96CB 15B8 7C73 A3AD 82CC 8797 C838 DCFD
+# uid           Zabbly Kernel Builds <info@zabbly.com>
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - incus
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: incus
+    apt_repository_uris:
+      - https://pkgs.zabbly.com/incus/stable
+    apt_repository_suites:
+      - "{{ ansible_facts['distribution_release'] }}"
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://pkgs.zabbly.com/key.asc
+      dest: /etc/apt/keyrings/zabbly.asc
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          site: pkgs.zabbly.com
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: pkgs.zabbly.com
+    apt_packages:
+      - incus
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

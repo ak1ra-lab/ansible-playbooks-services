@@ -1,0 +1,12 @@
+---
+# Documentation-only inventory so `./inventory` is always a valid inventory
+# source. The host is inert: it uses the local connection and is not part of
+# any playbook group. Put real inventory files under `inventory/` locally; they
+# are ignored by Git. Do not target this example host from real playbooks.
+all:
+  children:
+    inventory_example:
+      hosts:
+        inventory-example:
+          ansible_connection: local
+          ansible_host: 127.0.0.1

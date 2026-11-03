@@ -1,0 +1,58 @@
+---
+# https://www.hashicorp.com/en/official-packaging-guide
+# The keyring URL now serves the 2026 HashiCorp packaging key.
+# $ curl -sL https://apt.releases.hashicorp.com/gpg | gpg
+# pub   rsa4096 2026-09-09 [SC] [expires: 2031-09-08]
+#       D55C 0D1A C78A 8D81 26CB 631C FC9C A96A CA02 6560
+# uid           HashiCorp Security (HashiCorp Package Signing) <security+packaging@hashicorp.com>
+# `force: true` refreshes keyrings left behind by the previous 798A key.
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - hashicorp
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: hashicorp
+    apt_repository_uris:
+      - https://apt.releases.hashicorp.com
+    apt_repository_suites:
+      - "{{ ansible_facts['distribution_release'] }}"
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://apt.releases.hashicorp.com/gpg
+      dest: /etc/apt/keyrings/hashicorp-archive-keyring.asc
+      force: true
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          site: apt.releases.hashicorp.com
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: apt.releases.hashicorp.com
+    apt_packages:
+      - packer
+      - terraform
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

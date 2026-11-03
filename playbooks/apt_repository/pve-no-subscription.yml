@@ -1,0 +1,54 @@
+---
+# https://enterprise.proxmox.com/debian/
+# https://pve.proxmox.com/wiki/Package_Repositories#sysadmin_no_subscription_repo
+- name: ak1ra_lab.general.apt_repository - pve-no-subscription
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: pve-no-subscription
+    apt_repository_uris:
+      - https://mirror-cdn.xtom.com/proxmox/debian/pve
+      - https://mirrors.tencent.com/proxmox/debian/pve
+      - https://mirrors.aliyun.com/proxmox/debian/pve
+      - http://download.proxmox.com/debian/pve
+    apt_repository_suites:
+      - '{{ ansible_facts[''distribution_release''] }}'
+    apt_repository_components:
+      - pve-no-subscription
+    apt_repository_keyring:
+      url: "https://enterprise.proxmox.com/debian/proxmox-release-{{ ansible_facts['distribution_release'] }}.gpg"
+      dest: "/etc/apt/keyrings/proxmox-release-{{ ansible_facts['distribution_release'] }}.gpg"
+    apt_repository_pinning:
+      - packages:
+          - proxmox-kernel-*
+          - zfs*
+        pin:
+          release:
+            origin: Proxmox
+            codename: '{{ ansible_facts[''distribution_release''] }}'
+            component: pve-no-subscription
+        priority: 500
+    apt_packages: []
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

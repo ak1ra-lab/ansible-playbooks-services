@@ -19,7 +19,7 @@ collections-install-local:
 collections-clean:
     rm -rf collections/ansible_collections
 
-# Syntax-check every playbook
+# Syntax-check every playbook, including nested recipe directories
 syntax:
     uv run ansible-playbook --syntax-check $(find playbooks -name '*.yml' | sort)
 
@@ -27,11 +27,6 @@ syntax:
 lint:
     @test -d collections/ansible_collections || { echo "Run 'just collections-install' or 'just collections-install-local' first." >&2; exit 1; }
     uv run ansible-lint
-
-# Run one playbook by name without the .yml suffix,
-# e.g. `just run mihomo_server` or `just run mihomo_server_certbot`
-run playbook *ARGS:
-    uv run ansible-playbook playbooks/{{playbook}}.yml {{ARGS}}
 
 # Run the local checks
 all: lint syntax

@@ -8,14 +8,58 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- A `playbooks/apt_repository/` tree with 34 recipes replacing the former
+  `apt_install` tree and adding the expansion batch, including
+  `gitlab-runner`. Each recipe composes
+  `ak1ra_lab.general.apt_repository` and keeps package installation and holds
+  as inline playbook tasks.
+- `playbooks/apt_repository/README.md` with the package matrix, keyring audit,
+  migration notes, and remaining expansion backlog.
+
 ### Changed
 
-- `just collections-install-local` now installs the sibling general,
-  certificate and network checkouts in dependency order with `--force` and lets
-  Galaxy resolve the dependencies declared in their `galaxy.yml` files. The
-  separate `collections/requirements-deps.yml` file is no longer needed.
+- Merged the former `ansible-playbooks-infra` project into this repository,
+  preserving its commit history. The Debian/Docker profiles, `go_build` and
+  `github_releases` recipes, and `scripts/python-build-standalone.sh` now live
+  alongside the network and certificate playbooks.
+- Removed the `just run` wrapper. Run `ansible-playbook` directly from the
+  repository root. The tracked example inventory is now a single neutral
+  local-connection host in `inventory/hosts.example.yml`; real inventory files
+  under `inventory/` remain ignored.
+- `collections/requirements.yml` keeps `ak1ra_lab.general` at `0.4.0` until
+  the release that ships `apt_repository` is published, alongside
+  `ak1ra_lab.network` `0.4.0` and `ak1ra_lab.certificate` `0.1.0`. Until then,
+  the apt recipes require the local collection overlay.
+- `just collections-install-local` installs the sibling general, certificate
+  and network checkouts in dependency order with `--force` and lets Galaxy
+  resolve the dependencies declared in their `galaxy.yml` files. The separate
+  `collections/requirements-deps.yml` file is no longer needed.
 - The `distlib` development dependency was removed; the collections'
   `galaxy.yml` files use `build_ignore`, not the legacy `manifest` key.
+
+### Removed
+
+- `debian-griffo-io`: the apt repository is now subscription-only.
+- `helm-stable-debian`: the official Helm documentation recommends binary or
+  script installation; the apt repository is community-contributed.
+- `nvidia-driver`: NVIDIA recommends the `cuda-keyring` package and a normal
+  `apt install nvidia-open`; maintaining per-release key URLs is unnecessary.
+- `pve-ceph-squid-enterprise` and `pve-ceph-squid-no-subscription`: Ceph Squid
+  reached end-of-life in 2026-09.
+- `elastic-oss` and `elastic-oss-7x`: Elasticsearch OSS and Kibana OSS stop at
+  7.x; the 8.x/9.x OSS repository only provides Logstash OSS and Beats.
+- `caddy`: official apt packages only include standard modules; use the
+  `go_build/caddy-build.yml` recipe for custom plugins.
+- `kubernetes`: use Kubespray for cluster installation and lifecycle management.
+- `pve-enterprise`: PVE manages its own enterprise source file; normal PVE
+  users use the retained `pve-no-subscription` recipe.
+- `sing-box`: installation and configuration will be handled by a dedicated role.
+- `spotify`: the `spotify-client` package installs its own keyring and legacy
+  `spotify.list`, which conflicts with a separately managed `.sources` file.
+- The legacy `playbooks/apt_install/` tree, now that `ak1ra_lab.general 0.5.0`
+  removes the `apt_install` role.
 
 ## [0.1.0] - 2026-10-30
 
@@ -36,6 +80,17 @@ and this project adheres to
 - `collections/requirements.yml` pinning `ak1ra_lab.network` to `0.4.0` and
   `ak1ra_lab.certificate` to `0.1.0`, plus
   `collections/requirements-deps.yml` for local collection checkouts.
+- Initial `ansible-playbooks-infra` playbook project, extracted from the
+  archived `ansible-playbooks` repository and the filtered
+  `ansible-collection-general` history.
+- All 32 `apt_install` recipes, the `debian_base` and Docker profiles, the 8
+  `go_build` recipes, and `github_releases/python-build-standalone.yml`.
+- `scripts/python-build-standalone.sh` as a standalone bootstrap alternative
+  to the playbook.
+- Infra example inventory with documentation addresses and the `debian` and
+  `docker` groups; `localhost` remains implicit.
+- `collections/requirements.yml` pinning `ak1ra_lab.general` to `0.4.0`, plus
+  `collections/requirements-deps.yml` for local collection checkouts.
 - `uv`/`just` tooling, production-profile `ansible-lint`, recursive syntax
   checks, and a GitHub Actions CI workflow.
 
@@ -49,3 +104,5 @@ and this project adheres to
   template.
 - Playbooks are consumers of the `ak1ra_lab` collection libraries; reusable
   role and plugin logic stays in the collection repositories.
+- The local collection overlay installed the sibling `ak1ra_lab.general`
+  checkout with `--no-deps` and is explicitly not used by CI or releases.

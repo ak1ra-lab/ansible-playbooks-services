@@ -1,0 +1,49 @@
+---
+# https://code.visualstudio.com/docs/setup/linux
+- name: ak1ra_lab.general.apt_repository - vscode
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: vscode
+    apt_repository_uris:
+      - https://packages.microsoft.com/repos/code
+    apt_repository_suites:
+      - stable
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://packages.microsoft.com/keys/microsoft.asc
+      dest: /etc/apt/keyrings/microsoft.asc
+    apt_repository_pinning:
+      - packages:
+          - '*'
+        pin:
+          site: packages.microsoft.com
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: packages.microsoft.com
+    apt_packages: []
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

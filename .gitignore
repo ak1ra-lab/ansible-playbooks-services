@@ -345,9 +345,9 @@ importer_result.json
 collections/*
 !collections/requirements.yml
 
-# Ansible inventory
+# Ansible inventory (local/private)
 inventory/*
-!inventory/hosts.yml
+!inventory/hosts.example.yml
 
 # Ansible host_vars / group_vars
 host_vars/

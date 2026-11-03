@@ -1,0 +1,50 @@
+---
+# https://pkgs.tailscale.com/stable/#debian-bookworm
+- name: ak1ra_lab.general.apt_repository - tailscale
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    apt_repository_name: tailscale
+    apt_repository_uris:
+      - https://pkgs.tailscale.com/stable/debian
+    apt_repository_suites:
+      - '{{ ansible_facts[''distribution_release''] }}'
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: "https://pkgs.tailscale.com/stable/debian/{{ ansible_facts['distribution_release'] }}.noarmor.gpg"
+      dest: /etc/apt/keyrings/tailscale-archive-keyring.gpg
+    apt_repository_pinning:
+      - packages:
+          - '*'
+        pin:
+          site: pkgs.tailscale.com
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: pkgs.tailscale.com
+    apt_packages:
+      - tailscale
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

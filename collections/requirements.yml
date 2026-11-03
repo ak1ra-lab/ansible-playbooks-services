@@ -2,11 +2,17 @@
 # Published collection set for this playbook project.
 #
 # The versions are pinned exactly: these playbooks are validated against
-# these collection releases. Galaxy resolves the general collection and the
-# third-party transitive dependencies declared in each collection's galaxy.yml
-# (ak1ra_lab.general, ansible.posix, community.general, ansible.utils and
-# kubernetes.core); do not duplicate them here.
+# these collection releases. Galaxy resolves the third-party transitive
+# dependencies declared in each collection's galaxy.yml (ansible.posix,
+# community.general, ansible.utils and kubernetes.core); do not duplicate them
+# here.
+#
+# ak1ra_lab.general 0.5.0 is the first release that ships apt_repository. Until
+# it is published, keep this pin at 0.4.0 and validate the apt recipes with
+# `just collections-install-local`; bump the pin with the collection release.
 collections:
+  - name: ak1ra_lab.general
+    version: "0.4.0"
   - name: ak1ra_lab.network
     version: "0.4.0"
   - name: ak1ra_lab.certificate

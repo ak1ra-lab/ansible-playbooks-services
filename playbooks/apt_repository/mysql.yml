@@ -1,0 +1,56 @@
+---
+# https://dev.mysql.com/doc/refman/8.4/en/linux-installation-apt-repo.html
+# https://dev.mysql.com/doc/refman/8.4/en/checking-gpg-signature.html
+# The MySQL 9.7 LTS component is `mysql-9.7-lts`; 8.4 LTS is still published.
+# $ curl -sL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xBCA43417C3B485DD128EC6D4B7B3B788A8D3785C' | gpg
+# pub   rsa4096 2023-10-23 [SC] [expires: 2027-10-23]
+#       BCA4 3417 C3B4 85DD 128E C6D4 B7B3 B788 A8D3 785C
+# uid           MySQL Release Engineering <mysql-build@oss.oracle.com>
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - mysql
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    mysql_release: "9.7-lts"
+    apt_repository_name: mysql
+    apt_repository_uris:
+      - "https://repo.mysql.com/apt/{{ ansible_facts['distribution'] | lower }}"
+    apt_repository_suites:
+      - "{{ ansible_facts['distribution_release'] }}"
+    apt_repository_components:
+      - "mysql-{{ mysql_release }}"
+    apt_repository_keyring:
+      url: "https://keyserver.ubuntu.com/pks/lookup?op=get&search=0xBCA43417C3B485DD128EC6D4B7B3B788A8D3785C"
+      dest: /etc/apt/keyrings/mysql.asc
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          release:
+            origin: MySQL
+            codename: "{{ ansible_facts['distribution_release'] }}"
+        priority: 900
+    apt_packages: []
+    # mysql-server, mysql-client, mysql-community-server
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

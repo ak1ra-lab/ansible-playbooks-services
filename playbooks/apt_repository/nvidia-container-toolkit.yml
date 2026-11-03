@@ -1,0 +1,63 @@
+---
+# https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html
+# $ curl -sL https://nvidia.github.io/libnvidia-container/gpgkey | gpg
+# pub   rsa4096 2017-09-28 [SCE]
+#       C95B 321B 61E8 8C18 09C4 F759 DDCA E044 F796 ECB0
+# uid           NVIDIA CORPORATION (Open Source Projects) <cudatools@nvidia.com>
+# The repository uses amd64/arm64 paths.
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - nvidia-container-toolkit
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    nvidia_container_toolkit_architectures:
+      x86_64: amd64
+      aarch64: arm64
+    apt_repository_name: nvidia-container-toolkit
+    apt_repository_uris:
+      - "https://nvidia.github.io/libnvidia-container/stable/deb/{{ nvidia_container_toolkit_architectures[ansible_facts['architecture']] }}/"
+    apt_repository_suites:
+      - /
+    apt_repository_components: []
+    apt_repository_keyring:
+      url: https://nvidia.github.io/libnvidia-container/gpgkey
+      dest: /etc/apt/keyrings/nvidia-container-toolkit.asc
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          site: nvidia.github.io
+        priority: 900
+    apt_repository_unattended_upgrades:
+      origins_patterns:
+        - site: nvidia.github.io
+    apt_packages:
+      - nvidia-container-toolkit
+    apt_hold_packages: []
+
+  tasks:
+    - name: assert the target architecture is supported
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['architecture'] in nvidia_container_toolkit_architectures
+        fail_msg: this recipe supports x86_64 and arm64 only
+
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package
