@@ -5,9 +5,9 @@ This directory manages third-party APT repositories with
 source, pinning, and unattended-upgrades policy. Package installation and
 `apt-mark hold` are explicit tasks in each playbook.
 
-The legacy `playbooks/apt_install/` tree remains for the published
-`ak1ra_lab.general 0.4.0` behavior. Both trees may coexist; do not run both
-recipes for the same repository on the same host unless you are migrating.
+The legacy `playbooks/apt_install/` tree and the collection role were removed
+with `ak1ra_lab.general 0.5.0`; this directory is now the only recipe tree for
+third-party APT repositories.
 
 ## Requirements
 
@@ -29,7 +29,7 @@ pin in `collections/requirements.yml` and use the normal Galaxy install.
 - `apt_packages` installs packages after the repository is ready.
 - `apt_hold_packages` applies `dpkg_selections: hold` after installation.
 - Keep repository names and keyring destinations stable when the repository
-  itself is unchanged, so switching from `apt_install` is in-place.
+  itself is unchanged, so replacing an older recipe is in-place.
 - Do not put shared task or vars YAML below `playbooks/`: `just syntax` treats
   every `*.yml` below `playbooks/` as a playbook.
 - Record the upstream documentation URL, key fingerprint, and last verification

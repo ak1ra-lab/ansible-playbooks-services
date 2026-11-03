@@ -10,9 +10,9 @@ and this project adheres to
 
 ### Added
 
-- A parallel `playbooks/apt_repository/` tree with 22 recipes ported from
-  `apt_install` and 12 new vendor repositories, including `gitlab-runner`. Each
-  recipe composes `ak1ra_lab.general.apt_repository` and keeps package
+- A `playbooks/apt_repository/` tree with 22 recipes replacing the former
+  `apt_install` tree and 12 new vendor repositories, including `gitlab-runner`.
+  Each recipe composes `ak1ra_lab.general.apt_repository` and keeps package
   installation and holds as inline playbook tasks.
 - `playbooks/apt_repository/README.md` with the package matrix, keyring audit,
   migration notes, and remaining expansion backlog.
@@ -36,14 +36,11 @@ and this project adheres to
 - `sing-box`: installation and configuration will be handled by a dedicated role.
 - `spotify`: the `spotify-client` package installs its own keyring and legacy
   `spotify.list`, which conflicts with a separately managed `.sources` file.
-- The same deprecated recipes were removed from the legacy `apt_install` tree
-  as well, except `kubernetes`, which only existed in `apt_repository`.
+- The legacy `playbooks/apt_install/` tree, now that `ak1ra_lab.general 0.5.0`
+  removes the `apt_install` role.
 
 ### Changed
 
-- The legacy `apt_install` comments now record the 2025 Cloudflare key, the
-  2026 HashiCorp key rotation, the GitLab key expiry, and the sing-box pin
-  mismatch discovered during the keyring audit.
 - `just collections-install-local` now installs the sibling
   `ak1ra_lab.general` checkout with `--force` and lets Galaxy resolve the
   dependencies declared in its `galaxy.yml`. The separate

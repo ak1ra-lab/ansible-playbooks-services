@@ -43,7 +43,6 @@ Pass the path under `playbooks/` without `.yml`:
 
 ```shell
 just run apt_repository/grafana
-just run apt_install/grafana   # legacy 0.4.0 role
 just run docker-vps
 just run go_build/caddy-build
 ```
@@ -52,7 +51,6 @@ Use `playbook_hosts` to target an inventory group or host:
 
 ```shell
 just run apt_repository/grafana -e playbook_hosts=debian
-just run apt_install/grafana -e playbook_hosts=debian
 just run docker-vps -e playbook_hosts=docker
 ```
 

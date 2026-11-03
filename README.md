@@ -20,7 +20,6 @@ ansible-playbooks-infra/
     hosts.yml                 # documentation addresses only
     group_vars/all.yml        # shared, non-secret variables
   playbooks/
-    apt_install/              # legacy apt_install recipes
     apt_repository/           # apt_repository recipes and package install tasks
     debian-base-defaults.yml
     debian-base-vps.yml
@@ -98,7 +97,6 @@ Run a playbook by its path under `playbooks/`, without the `.yml` suffix:
 
 ```shell
 just run apt_repository/grafana
-just run apt_install/grafana   # legacy 0.4.0 role
 just run docker-vps
 just run go_build/caddy-build
 ```
@@ -109,7 +107,6 @@ group by overriding the variable:
 
 ```shell
 just run apt_repository/grafana -e playbook_hosts=debian
-just run apt_install/grafana -e playbook_hosts=debian
 just run docker-vps -e playbook_hosts=docker
 ```
 
@@ -155,37 +152,6 @@ php-sury
 postgresql
 pve-no-subscription
 redis
-smallstep
-tailscale
-virtualbox
-vscode
-zrepl
-```
-
-### `apt_install` recipes (22)
-
-The legacy tree configures the same repositories through
-`ak1ra_lab.general.apt_install`. It remains available for the published 0.4.0
-collection behavior; new work belongs in `apt_repository/`.
-
-```text
-adoptium
-cloudflared
-deb-multimedia-org
-elastic-7x
-gcloud
-gitlab-ce
-gitlab-ee
-grafana
-hashicorp
-jenkins
-microsoft
-mongodb
-mysql
-nginx-org
-nginx-wtf
-postgresql
-pve-no-subscription
 smallstep
 tailscale
 virtualbox
@@ -273,8 +239,7 @@ just all     # lint, then syntax
 ```
 
 `just syntax` recurses through `playbooks/`, so nested recipes such as
-`apt_repository/grafana.yml`, `apt_install/grafana.yml`, and
-`go_build/caddy-build.yml` are included.
+`apt_repository/grafana.yml` and `go_build/caddy-build.yml` are included.
 
 CI runs the same checks after installing the pinned collections from Galaxy:
 

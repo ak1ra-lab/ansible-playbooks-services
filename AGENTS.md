@@ -20,16 +20,13 @@ the URL is a fallback, not the normal workflow.
 
 ## Layout and collections
 
-- Keep `playbooks/apt_install/`, `playbooks/apt_repository/`,
-  `playbooks/go_build/`, `playbooks/github_releases/`, and the four top-level
-  Debian/Docker profiles.
-- New third-party repository recipes belong in `playbooks/apt_repository/`.
-  They compose `ak1ra_lab.general.apt_repository` and keep package installation
-  and `dpkg_selections: hold` as inline playbook tasks. Do not add shared task
-  or vars YAML below `playbooks/`; `just syntax` treats every `*.yml` there as a
+- Keep `playbooks/apt_repository/`, `playbooks/go_build/`,
+  `playbooks/github_releases/`, and the four top-level Debian/Docker profiles.
+- Third-party repository recipes belong in `playbooks/apt_repository/`. They
+  compose `ak1ra_lab.general.apt_repository` and keep package installation and
+  `dpkg_selections: hold` as inline playbook tasks. Do not add shared task or
+  vars YAML below `playbooks/`; `just syntax` treats every `*.yml` there as a
   playbook.
-- The legacy `playbooks/apt_install/` tree remains for the published 0.4.0
-  behavior. Keep it working; do not port new recipes into it.
 - Keep relative imports working: `docker-defaults.yml` imports
   `debian-base-defaults.yml`, and `docker-vps.yml` imports `debian-base-vps.yml`.
 - Keep `hosts: "{{ playbook_hosts | default('localhost') }}"` so every
