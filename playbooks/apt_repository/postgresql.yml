@@ -1,0 +1,55 @@
+---
+# https://wiki.postgresql.org/wiki/Apt
+# PostgreSQL 18 is current stable; 19 is published as an RC component.
+# $ curl -sL https://www.postgresql.org/media/keys/ACCC4CF8.asc | gpg
+# pub   rsa4096 2011-10-13 [SC]
+#       B97B 0AFC AA1A 47F0 44F2 44A0 7FCC 7D46 ACCC 4CF8
+# uid           PostgreSQL Debian Repository
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - postgresql
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    postgresql_version: "18"
+    apt_repository_name: postgresql
+    apt_repository_uris:
+      - https://apt.postgresql.org/pub/repos/apt
+    apt_repository_suites:
+      - "{{ ansible_facts['distribution_release'] }}-pgdg"
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://www.postgresql.org/media/keys/ACCC4CF8.asc
+      dest: /etc/apt/keyrings/apt.postgresql.org.asc
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          release:
+            origin: apt.postgresql.org
+            codename: "{{ apt_repository_suites[0] }}"
+        priority: 900
+    apt_packages: []
+    # "postgresql-{{ postgresql_version }}", postgresql-client-{{ postgresql_version }}
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package

@@ -1,0 +1,57 @@
+---
+# https://www.elastic.co/docs/reference/beats/filebeat/setup-repositories
+# The signing key is unchanged across 7.x, 8.x, and 9.x:
+# $ curl -sL https://artifacts.elastic.co/GPG-KEY-elasticsearch | gpg
+# pub   rsa2048 2013-09-16 [SC]
+#       4609 5ACC 8548 582C 1A26 99A9 D27D 666C D88E 42B4
+# uid           Elasticsearch (Elasticsearch Signing Key) <dev_ops@elasticsearch.org>
+# 7.x is EOL; default to the current 9.x line.
+# Last verified: 2026-11-03
+- name: ak1ra_lab.general.apt_repository - elastic
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  become: true
+  vars:
+    elastic_stack_version: "9"
+    apt_repository_name: "elastic-{{ elastic_stack_version }}x"
+    apt_repository_uris:
+      - "https://artifacts.elastic.co/packages/{{ elastic_stack_version }}.x/apt"
+    apt_repository_suites:
+      - stable
+    apt_repository_components:
+      - main
+    apt_repository_keyring:
+      url: https://artifacts.elastic.co/GPG-KEY-elasticsearch
+      dest: /etc/apt/keyrings/elasticsearch-keyring.asc
+    apt_repository_pinning:
+      - packages: ["*"]
+        pin:
+          release:
+            origin: elastic
+            codename: stable
+            component: main
+        priority: 900
+    apt_packages: []
+    # elasticsearch, logstash, kibana, filebeat
+    apt_hold_packages: []
+
+  tasks:
+    - name: apply ak1ra_lab.general.apt_repository role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.general.apt_repository
+
+    - name: install packages from the repository
+      when: apt_packages | length > 0
+      ansible.builtin.apt:
+        name: "{{ apt_packages }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: hold packages from the repository
+      when: apt_hold_packages | length > 0
+      ansible.builtin.dpkg_selections:
+        name: "{{ package }}"
+        selection: hold
+      loop: "{{ apt_hold_packages }}"
+      loop_control:
+        loop_var: package
