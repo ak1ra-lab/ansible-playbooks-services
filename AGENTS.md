@@ -20,8 +20,16 @@ the URL is a fallback, not the normal workflow.
 
 ## Layout and collections
 
-- Keep `playbooks/apt_install/`, `playbooks/go_build/`,
-  `playbooks/github_releases/`, and the four top-level Debian/Docker profiles.
+- Keep `playbooks/apt_install/`, `playbooks/apt_repository/`,
+  `playbooks/go_build/`, `playbooks/github_releases/`, and the four top-level
+  Debian/Docker profiles.
+- New third-party repository recipes belong in `playbooks/apt_repository/`.
+  They compose `ak1ra_lab.general.apt_repository` and keep package installation
+  and `dpkg_selections: hold` as inline playbook tasks. Do not add shared task
+  or vars YAML below `playbooks/`; `just syntax` treats every `*.yml` there as a
+  playbook.
+- The legacy `playbooks/apt_install/` tree remains for the published 0.4.0
+  behavior. Keep it working; do not port new recipes into it.
 - Keep relative imports working: `docker-defaults.yml` imports
   `debian-base-defaults.yml`, and `docker-vps.yml` imports `debian-base-vps.yml`.
 - Keep `hosts: "{{ playbook_hosts | default('localhost') }}"` so every
@@ -30,6 +38,8 @@ the URL is a fallback, not the normal workflow.
   and do not silently change privilege or connection behavior.
 - `collections/requirements.yml` pins `ak1ra_lab.general` to exactly `0.4.0`;
   do not loosen it. Galaxy resolves transitive deps, so do not duplicate them.
+  The 0.4.0 release does not contain `apt_repository`; bump the pin only after
+  the collection release that ships the role is published.
 - `just collections-install-local` is only for the local sibling-checkout
   overlay; it installs the checkout with `--force` and resolves its `galaxy.yml`
   dependencies. `GENERAL_COLLECTION` overrides the path.
@@ -57,7 +67,7 @@ concise narrative and must not duplicate variable tables; link the reference.
 - Use **uv** and **just**; never `pip` or `poetry`. Run Ansible through
   `uv run` so the project-local ansible-core is used.
 - `just sync` installs tooling. `just run <path>` adds the `playbooks/` prefix
-  and `.yml` suffix, e.g. `just run apt_install/grafana`.
+  and `.yml` suffix, e.g. `just run apt_repository/grafana`.
 - Before commit, run `just lint` (ansible-lint, production profile) and
   `just syntax`; install the pinned collections first if the tree is empty.
 - `just syntax` must keep using `find playbooks -name '*.yml'`; do not replace

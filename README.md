@@ -20,7 +20,8 @@ ansible-playbooks-infra/
     hosts.yml                 # documentation addresses only
     group_vars/all.yml        # shared, non-secret variables
   playbooks/
-    apt_install/              # third-party apt repository recipes
+    apt_install/              # legacy apt_install recipes
+    apt_repository/           # apt_repository recipes and package install tasks
     debian-base-defaults.yml
     debian-base-vps.yml
     docker-defaults.yml
@@ -96,7 +97,8 @@ workflows. Run `just collections-install` again to return to the published set.
 Run a playbook by its path under `playbooks/`, without the `.yml` suffix:
 
 ```shell
-just run apt_install/grafana
+just run apt_repository/grafana
+just run apt_install/grafana   # legacy 0.4.0 role
 just run docker-vps
 just run go_build/caddy-build
 ```
@@ -106,45 +108,85 @@ Every play defaults to `localhost` through
 group by overriding the variable:
 
 ```shell
+just run apt_repository/grafana -e playbook_hosts=debian
 just run apt_install/grafana -e playbook_hosts=debian
 just run docker-vps -e playbook_hosts=docker
 ```
 
-### `apt_install` recipes (32)
+### `apt_repository` recipes (34)
 
-Each recipe configures one third-party apt repository, its signing key, optional
-pinning and unattended-upgrade policy, and optionally installs packages through
-the `ak1ra_lab.general.apt_install` role.
+Each recipe configures one third-party apt repository through
+`ak1ra_lab.general.apt_repository`, then optionally installs packages and applies
+`apt-mark hold` in the playbook itself. See
+[`playbooks/apt_repository/README.md`](playbooks/apt_repository/README.md) for
+the package matrix, keyring audit, and migration notes.
+
+The published `ak1ra_lab.general 0.4.0` pin does not contain the role yet. Use
+`just collections-install-local` while developing, and bump the exact pin only
+after the collection release that ships `apt_repository`.
 
 ```text
 adoptium
-caddy
 cloudflared
 deb-multimedia-org
-debian-griffo-io
+elastic
+gcloud
+github-cli
+gitlab-ce
+gitlab-ee
+gitlab-runner
+google-chrome
+grafana
+hashicorp
+incus
+influxdata
+jenkins
+mariadb
+microsoft
+microsoft-edge
+mongodb
+mysql
+nginx-org
+nginx-wtf
+nodesource
+nvidia-container-toolkit
+opentofu
+php-sury
+postgresql
+pve-no-subscription
+redis
+smallstep
+tailscale
+virtualbox
+vscode
+zrepl
+```
+
+### `apt_install` recipes (22)
+
+The legacy tree configures the same repositories through
+`ak1ra_lab.general.apt_install`. It remains available for the published 0.4.0
+collection behavior; new work belongs in `apt_repository/`.
+
+```text
+adoptium
+cloudflared
+deb-multimedia-org
 elastic-7x
-elastic-oss-7x
 gcloud
 gitlab-ce
 gitlab-ee
 grafana
 hashicorp
-helm-stable-debian
 jenkins
 microsoft
 mongodb
 mysql
 nginx-org
 nginx-wtf
-nvidia-driver
 postgresql
-pve-ceph-squid-enterprise
-pve-ceph-squid-no-subscription
-pve-enterprise
 pve-no-subscription
-sing-box
 smallstep
-spotify
 tailscale
 virtualbox
 vscode
@@ -231,7 +273,8 @@ just all     # lint, then syntax
 ```
 
 `just syntax` recurses through `playbooks/`, so nested recipes such as
-`apt_install/grafana.yml` and `go_build/caddy-build.yml` are included.
+`apt_repository/grafana.yml`, `apt_install/grafana.yml`, and
+`go_build/caddy-build.yml` are included.
 
 CI runs the same checks after installing the pinned collections from Galaxy:
 

@@ -8,8 +8,42 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Added
+
+- A parallel `playbooks/apt_repository/` tree with 22 recipes ported from
+  `apt_install` and 12 new vendor repositories, including `gitlab-runner`. Each
+  recipe composes `ak1ra_lab.general.apt_repository` and keeps package
+  installation and holds as inline playbook tasks.
+- `playbooks/apt_repository/README.md` with the package matrix, keyring audit,
+  migration notes, and remaining expansion backlog.
+
+### Removed
+
+- `debian-griffo-io`: the apt repository is now subscription-only.
+- `helm-stable-debian`: the official Helm documentation recommends binary or
+  script installation; the apt repository is community-contributed.
+- `nvidia-driver`: NVIDIA recommends the `cuda-keyring` package and a normal
+  `apt install nvidia-open`; maintaining per-release key URLs is unnecessary.
+- `pve-ceph-squid-enterprise` and `pve-ceph-squid-no-subscription`: Ceph Squid
+  reached end-of-life in 2026-09.
+- `elastic-oss` and `elastic-oss-7x`: Elasticsearch OSS and Kibana OSS stop at
+  7.x; the 8.x/9.x OSS repository only provides Logstash OSS and Beats.
+- `caddy`: official apt packages only include standard modules; use the
+  `go_build/caddy-build.yml` recipe for custom plugins.
+- `kubernetes`: use Kubespray for cluster installation and lifecycle management.
+- `pve-enterprise`: PVE manages its own enterprise source file; normal PVE
+  users use the retained `pve-no-subscription` recipe.
+- `sing-box`: installation and configuration will be handled by a dedicated role.
+- `spotify`: the `spotify-client` package installs its own keyring and legacy
+  `spotify.list`, which conflicts with a separately managed `.sources` file.
+- The same deprecated recipes were removed from the legacy `apt_install` tree
+  as well, except `kubernetes`, which only existed in `apt_repository`.
+
 ### Changed
 
+- The legacy `apt_install` comments now record the 2025 Cloudflare key, the
+  2026 HashiCorp key rotation, the GitLab key expiry, and the sing-box pin
+  mismatch discovered during the keyring audit.
 - `just collections-install-local` now installs the sibling
   `ak1ra_lab.general` checkout with `--force` and lets Galaxy resolve the
   dependencies declared in its `galaxy.yml`. The separate

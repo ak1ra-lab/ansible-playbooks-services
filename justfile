@@ -29,7 +29,7 @@ lint:
     uv run ansible-lint
 
 # Run one playbook by path without the .yml suffix,
-# e.g. `just run apt_install/grafana` or `just run docker-vps`
+# e.g. `just run apt_repository/grafana` or `just run docker-vps`
 run playbook *ARGS:
     uv run ansible-playbook playbooks/{{playbook}}.yml {{ARGS}}
 
