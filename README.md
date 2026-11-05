@@ -306,7 +306,7 @@ subscription URLs in Ansible Vault.
 
 The mihomo server writes generated credentials to
 `inventory/host_vars/<host>/mihomo_server.yml` (mode `0600`) and client nodes
-to `config/client_outbounds/<host>.proxies.yaml` on the controller. The
+to `config/client_outbounds/<host>.proxies.yml` on the controller. The
 `mihomo_server` group vars point both paths at the project tree so Ansible
 auto-loads the credentials on later runs instead of regenerating them. The
 mihomo client writes its Clash API secret to
@@ -317,7 +317,7 @@ Point the client at the generated server artifacts in
 
 ```yaml
 mihomo_client_selfhost_files:
-  - "{{ inventory_dir }}/../config/client_outbounds/node01.proxies.yaml"
+  - "{{ inventory_dir }}/../config/client_outbounds/node01.proxies.yml"
 ```
 
 ### acme-dns registration

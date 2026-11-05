@@ -36,6 +36,11 @@ and this project adheres to
   and network checkouts in dependency order with `--force` and lets Galaxy
   resolve the dependencies declared in their `galaxy.yml` files. The separate
   `collections/requirements-deps.yml` file is no longer needed.
+- The mihomo server's generated client-node artifact is now
+  `config/client_outbounds/<host>.proxies.yml` (previously `.yaml`), matching
+  the controller-artifact `.yml` convention. Update local
+  `mihomo_client_selfhost_files` entries; existing `.yaml` files are not
+  renamed automatically.
 - The `distlib` development dependency was removed; the collections'
   `galaxy.yml` files use `build_ignore`, not the legacy `manifest` key.
 
