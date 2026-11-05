@@ -8,12 +8,12 @@ sync *ARGS:
 
 # Install the exact pinned collections from Galaxy
 collections-install:
-    uv run bash scripts/install_collections.sh galaxy
+    uv run bash scripts/collections-install.sh galaxy
 
 # Install the sibling collection checkouts for local co-development.
 # This is intentionally not used by CI or release workflows.
 collections-install-local:
-    uv run bash scripts/install_collections.sh local
+    uv run bash scripts/collections-install.sh local
 
 # Remove the installed collection tree
 collections-clean:

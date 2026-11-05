@@ -12,17 +12,21 @@ set -o errexit -o nounset
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly ENV_FILE="${SCRIPT_DIR}/acme-dns-register.env"
 
-die() { echo "ERROR: ${*}" >&2; exit 1; }
+die() {
+    echo "ERROR: ${*}" >&2
+    exit 1
+}
 info() { echo "==> ${*}" >&2; }
 
 # --- load .env, env vars override ---
 if [[ -f "${ENV_FILE}" ]]; then
     while IFS='=' read -r k v; do
         [[ -z "${k}" || "${k}" == \#* ]] && continue
-        v="${v%%\#*}"; v="${v%"${v##*[![:space:]]}"}"
+        v="${v%%\#*}"
+        v="${v%"${v##*[![:space:]]}"}"
         [[ "${v}" == \"*\" || "${v}" == \'*\' ]] && v="${v:1:-1}"
         [[ -z "${!k:-}" ]] && export "${k}=${v}"
-    done < "${ENV_FILE}"
+    done <"${ENV_FILE}"
 fi
 
 # --- validate ---
@@ -41,7 +45,7 @@ set_env() {
     if grep -qE "^${k}=" "${ENV_FILE}" 2>/dev/null; then
         sed -i "s|^${k}=.*|${k}=${v}|" "${ENV_FILE}"
     else
-        echo "${k}=${v}" >> "${ENV_FILE}"
+        echo "${k}=${v}" >>"${ENV_FILE}"
     fi
 }
 
@@ -68,7 +72,7 @@ fi
 # --- update ---
 txt="${1:-}"
 if [[ -z "${txt}" ]]; then
-    txt="$(LC_ALL=C tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c43)"
+    txt="$(LC_ALL=C tr -dc 'a-zA-Z0-9' </dev/urandom | head -c43)"
     info "generated random TXT (43 chars)"
 fi
 

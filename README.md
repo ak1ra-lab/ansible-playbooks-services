@@ -46,7 +46,7 @@ ansible-playbooks-services/
   scripts/
     acme-dns-register.sh
     acme-dns-register.env.example
-    install_collections.sh
+    collections-install.sh
     python-build-standalone.sh
   justfile
   pyproject.toml
