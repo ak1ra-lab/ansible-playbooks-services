@@ -21,10 +21,10 @@
 #   ansible-playbook playbooks/github_releases/python-build-standalone.yml \
 #     -e 'playbook_hosts=<target> python_build_standalone_version=3.12'
 #
-# The download location is controlled by github_releases_remote_src in
-# host_vars/all/github_releases.yaml.  When false the asset is downloaded
-# on the controller and copied to the target - useful when the target
-# cannot reach GitHub.  When true the target fetches the asset directly.
+# Download on localhost, copy to target (default is download on remote_src):
+#   ansible-playbook playbooks/github_releases/python-build-standalone.yml \
+#     -e 'playbook_hosts=<target> github_releases_remote_src=false'
+#
 - name: ak1ra_lab.general.github_releases - python-build-standalone
   hosts: "{{ playbook_hosts | default('localhost') }}"
   become: true
@@ -48,7 +48,7 @@
         | default(ansible_facts['architecture'])
       }}
 
-    _pbs_remote_download: "{{ github_releases_remote_src | default(true) }}"
+    _pbs_remote_download: "{{ github_releases_remote_src | ansible.builtin.bool | default(true) }}"
     _pbs_download_dir: /tmp/github-releases
     _pbs_asset_path_local: "{{ _pbs_download_dir }}/{{ _pbs_release.selected_asset.name }}"
     _pbs_asset_path_remote: /tmp/python-build-standalone-{{ python_build_standalone_version }}.tar.gz
