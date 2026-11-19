@@ -7,10 +7,7 @@
   vars:
     apt_repository_name: pve-no-subscription
     apt_repository_uris:
-      - https://mirror-cdn.xtom.com/proxmox/debian/pve
-      - https://mirrors.tencent.com/proxmox/debian/pve
-      - https://mirrors.aliyun.com/proxmox/debian/pve
-      - http://download.proxmox.com/debian/pve
+      - https://mirrors.tuna.tsinghua.edu.cn/proxmox/debian/pve
     apt_repository_suites:
       - '{{ ansible_facts[''distribution_release''] }}'
     apt_repository_components:
