@@ -1,0 +1,10 @@
+---
+# ansible-playbook playbooks/certspotter.yml -e "playbook_hosts=certspotter"
+- name: deploy certspotter
+  hosts: "{{ playbook_hosts | default('certspotter') }}"
+  become: true
+
+  tasks:
+    - name: deploy certspotter role
+      ansible.builtin.import_role:
+        name: ak1ra_lab.certificate.certspotter
