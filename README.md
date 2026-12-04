@@ -1,5 +1,10 @@
 # ak1ra-lab playbooks
 
+[![CI](https://img.shields.io/github/actions/workflow/status/ak1ra-lab/ansible-playbooks-services/.github%2Fworkflows%2Fci.yml?branch=master)](https://github.com/ak1ra-lab/ansible-playbooks-services/actions/workflows/ci.yml)
+[![ak1ra_lab.general](https://img.shields.io/badge/galaxy-ak1ra__lab.general-1f6feb)](https://galaxy.ansible.com/ui/repo/published/ak1ra_lab/general/)
+[![ak1ra_lab.network](https://img.shields.io/badge/galaxy-ak1ra__lab.network-1f6feb)](https://galaxy.ansible.com/ui/repo/published/ak1ra_lab/network/)
+[![ak1ra_lab.certificate](https://img.shields.io/badge/galaxy-ak1ra__lab.certificate-1f6feb)](https://galaxy.ansible.com/ui/repo/published/ak1ra_lab/certificate/)
+
 Unified playbook project for the `ak1ra_lab` Ansible collections. The collection
 repositories under `../ansible-collection-*` are libraries: they own roles,
 modules, filters, and lookup plugins. This project owns the inventory policy,
