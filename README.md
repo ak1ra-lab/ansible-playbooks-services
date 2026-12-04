@@ -316,9 +316,19 @@ Point the client at the generated server artifacts in
 `inventory/group_vars/mihomo_client.yml`:
 
 ```yaml
-mihomo_client_selfhost_files:
-  - "{{ inventory_dir }}/../config/client_outbounds/node01.proxies.yml"
+mihomo_client_proxy_providers:
+  selfhost:
+    type: inline
+    payload_files:
+      - "{{ inventory_dir }}/../config/client_outbounds/node01.proxies.yml"
+
+mihomo_client_extra_tiers:
+  - name: selfhost
+    label: 自建
 ```
+
+The provider mapping replaces `mihomo_client_selfhost_files`; each provider is
+assigned to the base tier (unclaimed) or exactly one extra tier.
 
 ### acme-dns registration
 
