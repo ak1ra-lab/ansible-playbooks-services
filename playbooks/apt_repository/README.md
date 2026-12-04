@@ -11,15 +11,15 @@ third-party APT repositories.
 
 ## Requirements
 
-The published `ak1ra_lab.general 0.4.0` pin does not include the
-`apt_repository` role. Until the collection release that ships it is published:
+`collections/requirements.yml` pins `ak1ra_lab.general 0.5.0`, which includes
+the `apt_repository` role. Install the published set before running a recipe:
 
 ```shell
-just collections-install-local
+just collections-install
 ```
 
-Do not add a sibling-checkout fallback to CI. After the release, bump the exact
-pin in `collections/requirements.yml` and use the normal Galaxy install.
+Use `just collections-install-local` only when developing against unpublished
+collection changes. Do not add a sibling-checkout fallback to CI.
 
 ## Conventions
 

@@ -28,10 +28,10 @@ and this project adheres to
   repository root. The tracked example inventory is now a single neutral
   local-connection host in `inventory/hosts.example.yml`; real inventory files
   under `inventory/` remain ignored.
-- `collections/requirements.yml` keeps `ak1ra_lab.general` at `0.4.0` until
-  the release that ships `apt_repository` is published, alongside
-  `ak1ra_lab.network` `0.4.0` and `ak1ra_lab.certificate` `0.1.0`. Until then,
-  the apt recipes require the local collection overlay.
+- `collections/requirements.yml` now pins the published
+  `ak1ra_lab.general` `0.5.0`, `ak1ra_lab.network` `0.5.0`, and
+  `ak1ra_lab.certificate` `0.2.0`, so the apt recipes no longer require the
+  local collection overlay.
 - `just collections-install-local` installs the sibling general, certificate
   and network checkouts in dependency order with `--force` and lets Galaxy
   resolve the dependencies declared in their `galaxy.yml` files. The separate

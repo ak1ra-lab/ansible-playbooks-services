@@ -43,8 +43,7 @@ just collections-install-local
 Local mode is only for development. It installs the local checkouts in
 dependency order with `--force`; Galaxy resolves the dependencies declared in
 their `galaxy.yml` files. Do not use it in CI, release workflows, or committed
-requirements. The `apt_repository` recipes currently require the local general
-checkout until `ak1ra_lab.general 0.5.0` is published.
+requirements.
 
 ## Running a playbook
 

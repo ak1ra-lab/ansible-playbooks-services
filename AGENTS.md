@@ -22,10 +22,9 @@ the URL is a fallback, not the normal workflow.
 
 - Do not add reusable role/plugin logic or local roles here; change the
   collection repository and keep this repository to composition.
-- Keep `collections/requirements.yml` exact. `ak1ra_lab.general` stays at
-  `0.4.0` until 0.5.0 ships `apt_repository`; use
-  `just collections-install-local` for the apt recipes until then. The local
-  overlay is never used by CI or release workflows.
+- Keep `collections/requirements.yml` exact. Use
+  `just collections-install-local` only for unpublished local collection
+  changes; the local overlay is never used by CI or release workflows.
 - Run playbooks directly with `ansible-playbook playbooks/<path>.yml` from the
   repository root; the project `ansible.cfg` supplies the collections and
   inventory paths. Use `uv run ansible-playbook` when the pinned ansible-core

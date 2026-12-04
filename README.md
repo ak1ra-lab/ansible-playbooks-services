@@ -83,14 +83,10 @@ just collections-install
 ```
 
 `just collections-install` uses `collections/requirements.yml`, which pins
-`ak1ra_lab.general` to `0.4.0`, `ak1ra_lab.network` to `0.4.0`, and
-`ak1ra_lab.certificate` to `0.1.0`. Galaxy resolves the third-party transitive
+`ak1ra_lab.general` to `0.5.0`, `ak1ra_lab.network` to `0.5.0`, and
+`ak1ra_lab.certificate` to `0.2.0`. Galaxy resolves the third-party transitive
 dependencies (`ansible.posix`, `community.general`, `ansible.utils` and
 `kubernetes.core`) from the collections' `galaxy.yml` files.
-
-`ak1ra_lab.general 0.5.0` is the first release that ships `apt_repository`.
-Until that release is published, keep the general pin at `0.4.0` and use the
-local collection overlay described below for the apt recipes.
 
 Remove the generated collection tree with:
 
