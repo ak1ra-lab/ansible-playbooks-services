@@ -1,0 +1,186 @@
+---
+# https://github.com/crmne/spotifast/releases
+#
+# Installs spotifast for the connecting user under ~/.local (become: false).
+#
+# Usage:
+#   ansible-playbook playbooks/github_releases/spotifast.yml \
+#     -e 'playbook_hosts=<target>'
+#
+# Pin a release (use the upstream tag, including the leading "v"):
+#   ansible-playbook playbooks/github_releases/spotifast.yml \
+#     -e 'playbook_hosts=<target> spotifast_release_tag=v0.17.3'
+#
+# Force a reinstall of the current release:
+#   ansible-playbook playbooks/github_releases/spotifast.yml \
+#     -e 'playbook_hosts=<target> spotifast_force=true'
+
+- name: ak1ra_lab.general.github_releases - spotifast
+  hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
+  become: false
+
+  vars:
+    # Empty selects the latest release; pin with an upstream tag such as v0.17.3.
+    spotifast_release_tag: ""
+    # Reinstall even when the installed version already matches the release.
+    spotifast_force: false
+    # User-level installation prefix.
+    spotifast_prefix: "{{ ansible_facts['user_dir'] }}/.local"
+    spotifast_binary_path: "{{ spotifast_prefix }}/bin/spotifast"
+    spotifast_application_dir: "{{ spotifast_prefix }}/share/applications"
+    spotifast_icon_dir: "{{ spotifast_prefix }}/share/icons/hicolor/scalable/apps"
+    spotifast_cache_dir: "{{ ansible_facts['user_dir'] }}/.cache/spotifast"
+    spotifast_download_dir: "{{ spotifast_cache_dir }}/downloads"
+
+    _spotifast_release_version: "{{ _spotifast_release.release.tag_name | regex_replace('^v', '') }}"
+    _spotifast_extract_dir: "{{ spotifast_cache_dir }}/releases/{{ _spotifast_release_version }}"
+
+  tasks:
+    - name: check the installed spotifast version
+      ansible.builtin.command:
+        cmd: "{{ spotifast_binary_path }} --version"
+      check_mode: false
+      register: _spotifast_installed
+      failed_when: false
+      changed_when: false
+
+    - name: check the installed spotifast icon
+      ansible.builtin.stat:
+        path: "{{ spotifast_icon_dir }}/spotifast.svg"
+      register: _spotifast_icon
+
+    - name: check the installed spotifast desktop entry
+      ansible.builtin.stat:
+        path: "{{ spotifast_application_dir }}/spotifast.desktop"
+      register: _spotifast_desktop_entry
+
+    - name: fetch spotifast release metadata
+      ak1ra_lab.general.github_releases_info:
+        repo: crmne/spotifast
+        release_tag: "{{ spotifast_release_tag or omit }}"
+        token: "{{ github_releases_token | default(lookup('ansible.builtin.env', 'GITHUB_TOKEN', default='')) }}"
+        asset_name_regex: '^spotifast-v.+-unknown-linux-gnu\.tar\.gz$'
+        preferred_asset_families:
+          - archive
+      register: _spotifast_release
+
+    - name: print the selected spotifast release asset
+      ansible.builtin.debug:
+        var: _spotifast_release.selected_asset
+
+    - name: determine whether spotifast needs to be installed
+      ansible.builtin.set_fact:
+        _spotifast_needs_install: >-
+          {{
+            spotifast_force | ansible.builtin.bool
+            or _spotifast_installed.rc != 0
+            or (_spotifast_installed.stdout | trim) != ('spotifast ' ~ _spotifast_release_version)
+            or not _spotifast_icon.stat.exists
+            or not _spotifast_desktop_entry.stat.exists
+          }}
+
+    - name: report the pending spotifast installation in check mode
+      when:
+        - ansible_check_mode
+        - _spotifast_needs_install | ansible.builtin.bool
+      ansible.builtin.debug:
+        msg: "Would install spotifast {{ _spotifast_release_version }} to {{ spotifast_prefix }}"
+      changed_when: true
+
+    - name: install spotifast
+      when:
+        - not ansible_check_mode
+        - _spotifast_needs_install | ansible.builtin.bool
+      block:
+        - name: ensure the spotifast cache directories exist
+          ansible.builtin.file:
+            path: "{{ directory }}"
+            state: directory
+            mode: "0755"
+          loop:
+            - "{{ spotifast_download_dir }}"
+            - "{{ _spotifast_extract_dir }}"
+          loop_control:
+            loop_var: directory
+
+        - name: download the spotifast release archive
+          ansible.builtin.get_url:
+            url: "{{ _spotifast_release.download_url }}"
+            dest: "{{ spotifast_download_dir }}/{{ _spotifast_release.selected_asset.name }}"
+            checksum: "{{ _spotifast_release.download_checksum }}"
+            mode: "0644"
+
+        - name: remove the previous spotifast extraction
+          when: spotifast_force | ansible.builtin.bool
+          ansible.builtin.file:
+            path: "{{ _spotifast_extract_dir }}"
+            state: absent
+
+        - name: ensure the spotifast extraction directory exists
+          ansible.builtin.file:
+            path: "{{ _spotifast_extract_dir }}"
+            state: directory
+            mode: "0755"
+
+        - name: extract the spotifast release archive
+          ansible.builtin.unarchive:
+            src: "{{ spotifast_download_dir }}/{{ _spotifast_release.selected_asset.name }}"
+            dest: "{{ _spotifast_extract_dir }}"
+            remote_src: true
+            extra_opts:
+              - --strip-components=1
+
+        - name: ensure the spotifast install directories exist
+          ansible.builtin.file:
+            path: "{{ directory }}"
+            state: directory
+            mode: "0755"
+          loop:
+            - "{{ spotifast_prefix }}/bin"
+            - "{{ spotifast_application_dir }}"
+            - "{{ spotifast_icon_dir }}"
+          loop_control:
+            loop_var: directory
+
+        - name: install the spotifast binary
+          ansible.builtin.copy:
+            src: "{{ _spotifast_extract_dir }}/spotifast"
+            dest: "{{ spotifast_binary_path }}"
+            remote_src: true
+            mode: "0755"
+
+        - name: install the spotifast desktop icon
+          ansible.builtin.copy:
+            src: "{{ _spotifast_extract_dir }}/packaging/icons/spotifast.svg"
+            dest: "{{ spotifast_icon_dir }}/spotifast.svg"
+            remote_src: true
+            mode: "0644"
+          notify: update the spotifast icon cache
+
+        - name: install the spotifast desktop entry
+          ansible.builtin.copy:
+            src: "{{ _spotifast_extract_dir }}/packaging/applications/spotifast.desktop"
+            dest: "{{ spotifast_application_dir }}/spotifast.desktop"
+            remote_src: true
+            mode: "0644"
+          notify: update the spotifast desktop entry database
+
+  handlers:
+    - name: update the spotifast desktop entry database
+      ansible.builtin.command:
+        argv:
+          - update-desktop-database
+          - "{{ spotifast_application_dir }}"
+      failed_when: false
+      changed_when: false
+
+    - name: update the spotifast icon cache
+      ansible.builtin.command:
+        argv:
+          - gtk-update-icon-cache
+          - -f
+          - -t
+          - "{{ spotifast_prefix }}/share/icons/hicolor"
+      failed_when: false
+      changed_when: false
