@@ -34,6 +34,7 @@ ansible-playbooks-services/
     certbot.yml
     cloud_init.yml
     mihomo_client.yml
+    mihomo_client_tproxy.yml
     mihomo_install.yml
     mihomo_server.yml
     mihomo_server_certbot.yml
@@ -281,7 +282,14 @@ namespaces.
 
 | Playbook | Default group | Purpose |
 | --- | --- | --- |
+| `mihomo_client_tproxy.yml` | `mihomo_client` | Install the mihomo binary, deploy `mihomo_client` in TPROXY mode, flush handlers, and apply `nft_tproxy` (redirect DNS) plus opt-in `nft_flow_offload` and `nft_gateway_guard` tables. |
 | `mihomo_server_certbot.yml` | `mihomo_server` | Run the certbot role, install the mihomo binary and deploy the server; the role copies the certbot lineage and installs the renewal hook. |
+
+`mihomo_client.yml` and `mihomo_client_tproxy.yml` are alternative entry points
+for the client role. Use `mihomo_client.yml` for the self-contained TUN stack,
+and `mihomo_client_tproxy.yml` when running behind `ak1ra_lab.network.nft_tproxy`
+(with optional `nft_flow_offload_enabled` / `nft_gateway_guard_enabled` in
+inventory).
 
 `mihomo_server.yml` and `mihomo_server_certbot.yml` are alternative
 entry points for the same server role. Use the first when TLS material is

@@ -1,0 +1,101 @@
+---
+# mihomo TPROXY transparent-proxy client composed with nft_tproxy.
+#
+# Thin composition, in deploy order (`mihomo_client_state=present`):
+#   - ak1ra_lab.network.mihomo_install deploys the static binary (skipped on
+#     teardown); its restart hook targets mihomo_client's handler;
+#   - ak1ra_lab.network.mihomo_client configures the service identity, profile
+#     (tproxy-port + routing-mark, no TUN), systemd unit, and host DNS;
+#   - flush_handlers restarts mihomo.service before nft_tproxy activates policy
+#     routing, avoiding a blackhole window and ensuring any prior TUN state is
+#     torn down before nftables loads;
+#   - ak1ra_lab.network.nft_tproxy deploys nftables TPROXY marking, redirect
+#     DNS interception (nat dstnat to :53), policy routing, and gateway sysctls;
+#   - ak1ra_lab.network.nft_flow_offload and ak1ra_lab.network.nft_gateway_guard
+#     are independent opt-in tables (disabled by default; enable per host/group
+#     in inventory via nft_flow_offload_enabled / nft_gateway_guard_enabled).
+#
+# On teardown (`-e mihomo_client_state=absent`), the order reverses: the nft_*
+# roles are removed and flushed first so policy routing and nat dstnat DNS
+# redirection are cleared before mihomo.service stops and systemd-resolved is
+# restored.
+#
+# Override the mihomo_client_* and nft_* contracts via group_vars/host_vars or
+# extra-vars. Pass `-e mihomo_client_state=absent` to tear down the stack.
+
+- name: mihomo TPROXY transparent-proxy client
+  hosts: "{{ playbook_hosts | default('mihomo_client') }}"
+  become: true
+  gather_facts: true
+  tasks:
+    - name: tear down optional nft_gateway_guard table
+      when: (mihomo_client_state | default('present')) == 'absent'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.network.nft_gateway_guard
+      vars:
+        nft_gateway_guard_state: absent
+
+    - name: tear down optional nft_flow_offload table
+      when: (mihomo_client_state | default('present')) == 'absent'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.network.nft_flow_offload
+      vars:
+        nft_flow_offload_state: absent
+
+    - name: tear down the nft_tproxy plumbing
+      when: (mihomo_client_state | default('present')) == 'absent'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.network.nft_tproxy
+      vars:
+        nft_tproxy_state: absent
+
+    - name: flush nftables handlers before stopping mihomo
+      when: (mihomo_client_state | default('present')) == 'absent'
+      ansible.builtin.meta: flush_handlers
+
+    - name: install the mihomo binary
+      when: (mihomo_client_state | default('present')) == 'present'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.network.mihomo_install
+      vars:
+        mihomo_install_restart_handler: systemctl restart mihomo.service
+
+    - name: apply the mihomo client in TPROXY mode
+      ansible.builtin.import_role:
+        name: ak1ra_lab.network.mihomo_client
+      vars:
+        mihomo_client_inbound_mode: tproxy
+
+    - name: flush mihomo handlers before activating TPROXY routing
+      when: (mihomo_client_state | default('present')) == 'present'
+      ansible.builtin.meta: flush_handlers
+
+    - name: apply the nft_tproxy plumbing
+      when: (mihomo_client_state | default('present')) == 'present'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.network.nft_tproxy
+      vars:
+        nft_tproxy_state: present
+        nft_tproxy_mode: "{{ mihomo_client_mode | default('gateway') }}"
+        nft_tproxy_listen_port: "{{ mihomo_client_tproxy_port | default(7895) }}"
+        nft_tproxy_bypass_mark: "{{ mihomo_client_routing_mark | default(225) }}"
+        nft_tproxy_user: "{{ mihomo_client_user | default('mihomo') }}"
+        nft_tproxy_group: "{{ mihomo_client_group | default('mihomo') }}"
+        nft_tproxy_dns_mode: redirect
+        nft_tproxy_dns_port: 53
+        nft_tproxy_etc_resolv_conf: false
+        nft_tproxy_enable_ipv6: false
+
+    - name: apply optional nft_flow_offload table
+      when: (mihomo_client_state | default('present')) == 'present'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.network.nft_flow_offload
+      vars:
+        nft_flow_offload_state: present
+
+    - name: apply optional nft_gateway_guard table
+      when: (mihomo_client_state | default('present')) == 'present'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.network.nft_gateway_guard
+      vars:
+        nft_gateway_guard_state: present
