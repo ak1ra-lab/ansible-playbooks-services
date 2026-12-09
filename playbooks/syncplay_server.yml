@@ -1,0 +1,39 @@
+---
+# Syncplay server with certbot-managed TLS.
+#
+# Thin composition, in order:
+#   - ak1ra_lab.certificate.certbot obtains or renews the lineage;
+#   - ak1ra_lab.services.syncplay_server installs the upstream release into a
+#     virtual environment, renders the hardened systemd unit that loads the
+#     certificate through LoadCredential=, and owns the renewal deploy hook.
+#
+# Set syncplay_server_domain and certbot_email in private inventory.
+# Optional inventory settings:
+#   syncplay_server_password: "{{ vault_syncplay_server_password }}"
+#   syncplay_server_isolate_rooms: true
+#   syncplay_server_stats_enabled: true  # /var/lib/syncplay-server/stats.sqlite
+- name: Deploy Syncplay server with a public TLS certificate
+  hosts: "{{ playbook_hosts | default('syncplay_server') }}"
+  become: true
+  gather_facts: true
+  vars:
+    syncplay_server_certbot_config_dir: >-
+      {{ certbot_config_dir | default('/etc/letsencrypt') | ansible.builtin.regex_replace('/+$', '') }}
+    syncplay_server_tls_enabled: true
+    syncplay_server_tls_dir: "{{ syncplay_server_certbot_config_dir }}/live/{{ syncplay_server_domain }}"
+    syncplay_server_tls_renewal_hook_enabled: true
+    syncplay_server_tls_renewal_hook_path: >-
+      {{ syncplay_server_certbot_config_dir }}/renewal-hooks/deploy/syncplay-server-restart.sh
+
+  pre_tasks:
+    - name: Obtain and configure the Syncplay TLS certificate
+      ansible.builtin.import_role:
+        name: ak1ra_lab.certificate.certbot
+      vars:
+        certbot_certificates:
+          - name: "{{ syncplay_server_domain }}"
+            domains:
+              - "{{ syncplay_server_domain }}"
+
+  roles:
+    - role: ak1ra_lab.services.syncplay_server
