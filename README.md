@@ -277,6 +277,16 @@ namespaces.
 | --- | --- | --- |
 | `acme-dns.yml` | `acme_dns` | Deploy the acme-dns server. |
 | `certbot.yml` | `certbot` | Obtain and renew certificates with certbot (DNS-01 or HTTP-01). |
+| `certspotter.yml` | `certspotter` | Monitor Certificate Transparency logs with Cert Spotter. |
+
+Set `certbot_notify_enabled: true` or `certspotter_notify_enabled: true` in
+inventory to opt into Apprise notifications. The Certbot, Cert Spotter and
+mihomo-with-Certbot playbooks install Apprise 2.x on the target before
+configuring notifications. They use `/var/lib/apprise/venv/bin/apprise` by
+default. Set the corresponding `*_notify_apprise_bin` to a different path to
+use an existing CLI. These settings require a certificate collection with
+Apprise support. Use the local collection overlay when developing against
+the feature branch.
 
 ### Composition
 
@@ -365,10 +375,10 @@ real credentials.
   `mihomo_server_tls_certificate_path` / `_key_path`, or configure
   `mihomo_server_tls_source_certificate_path` / `_key_path` so the role copies
   an operator-managed pair into a service-readable location.
-- `mihomo_server_certbot.yml` applies exactly three roles:
+- `mihomo_server_certbot.yml` applies three service roles:
   `ak1ra_lab.certificate.certbot`, `ak1ra_lab.network.mihomo_install` and
-  `ak1ra_lab.network.mihomo_server`. It contains no path-resolution tasks and
-  no local template.
+  `ak1ra_lab.network.mihomo_server`. It provisions Apprise when requested by
+  the inventory.
 
 The certbot composition derives the TLS source paths and the renewal hook from
 `certbot_config_dir` (default `/etc/letsencrypt`) and

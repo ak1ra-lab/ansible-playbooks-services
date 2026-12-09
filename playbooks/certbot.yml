@@ -4,6 +4,18 @@
   hosts: "{{ playbook_hosts | default('certbot') }}"
   become: true
 
+  pre_tasks:
+    - name: "Install the Apprise CLI"
+      when:
+        - certbot_notify_enabled | default(false) | ansible.builtin.bool
+        - (certbot_notify_apprise_bin | default('/var/lib/apprise/venv/bin/apprise')) == '/var/lib/apprise/venv/bin/apprise'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.general.pyproject_install
+      vars:
+        pyproject_install_source: pypi
+        pyproject_install_package_name: "apprise>=2,<3"
+        pyproject_install_venv_dir: /var/lib/apprise/venv
+
   tasks:
     - name: deploy certbot role
       ansible.builtin.import_role:

@@ -76,7 +76,7 @@ network-namespace recipes.
 
 `playbooks/mihomo_server.yml` is the manual-TLS wrapper: it applies
 the installer and the server role only. `playbooks/mihomo_server_certbot.yml`
-is the thin certbot composition with exactly three roles. The TLS source paths
+composes three service roles and conditionally provisions Apprise. The TLS source paths
 and renewal hook live in `inventory/group_vars/mihomo_server.yml`, not in the
 playbooks.
 

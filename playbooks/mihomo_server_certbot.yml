@@ -44,6 +44,18 @@
     mihomo_server_tls_renewal_hook_enabled: true
     mihomo_server_tls_renewal_hook_path: >-
       {{ certbot_config_dir | default('/etc/letsencrypt') }}/renewal-hooks/deploy/mihomo-server.sh
+  pre_tasks:
+    - name: "Install the Apprise CLI"
+      when:
+        - certbot_notify_enabled | default(false) | ansible.builtin.bool
+        - (certbot_notify_apprise_bin | default('/var/lib/apprise/venv/bin/apprise')) == '/var/lib/apprise/venv/bin/apprise'
+      ansible.builtin.include_role:
+        name: ak1ra_lab.general.pyproject_install
+      vars:
+        pyproject_install_source: pypi
+        pyproject_install_package_name: "apprise>=2,<3"
+        pyproject_install_venv_dir: /var/lib/apprise/venv
+
   roles:
     - role: ak1ra_lab.certificate.certbot
     - role: ak1ra_lab.network.mihomo_install
