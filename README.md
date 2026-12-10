@@ -4,6 +4,7 @@
 [![ak1ra_lab.general](https://img.shields.io/badge/galaxy-ak1ra__lab.general-1f6feb)](https://galaxy.ansible.com/ui/repo/published/ak1ra_lab/general/)
 [![ak1ra_lab.network](https://img.shields.io/badge/galaxy-ak1ra__lab.network-1f6feb)](https://galaxy.ansible.com/ui/repo/published/ak1ra_lab/network/)
 [![ak1ra_lab.certificate](https://img.shields.io/badge/galaxy-ak1ra__lab.certificate-1f6feb)](https://galaxy.ansible.com/ui/repo/published/ak1ra_lab/certificate/)
+[![ak1ra_lab.services](https://img.shields.io/badge/galaxy-ak1ra__lab.services-1f6feb)](https://galaxy.ansible.com/ui/repo/published/ak1ra_lab/services/)
 
 Unified playbook project for the `ak1ra_lab` Ansible collections. The collection
 repositories under `../ansible-collection-*` are libraries: they own roles,
@@ -32,6 +33,7 @@ ansible-playbooks-services/
   playbooks/
     acme-dns.yml
     certbot.yml
+    certspotter.yml
     cloud_init.yml
     mihomo_client.yml
     mihomo_client_tproxy.yml
@@ -39,6 +41,7 @@ ansible-playbooks-services/
     mihomo_server.yml
     mihomo_server_certbot.yml
     netplan_static.yml
+    syncplay_server.yml
     systemd_bridge.yml
     systemd_netns.yml
     systemd_resolved.yml
@@ -89,10 +92,11 @@ just collections-install
 ```
 
 `just collections-install` uses `collections/requirements.yml`, which pins
-`ak1ra_lab.general` to `0.5.0`, `ak1ra_lab.network` to `0.5.0`, and
-`ak1ra_lab.certificate` to `0.2.0`. Galaxy resolves the third-party transitive
-dependencies (`ansible.posix`, `community.general`, `ansible.utils` and
-`kubernetes.core`) from the collections' `galaxy.yml` files.
+`ak1ra_lab.general` to `0.6.0`, `ak1ra_lab.network` to `0.6.0`,
+`ak1ra_lab.certificate` to `0.3.0`, and `ak1ra_lab.services` to `0.1.0`. Galaxy
+resolves the third-party transitive dependencies (`ansible.posix`,
+`community.general`, `ansible.utils` and `kubernetes.core`) from the
+collections' `galaxy.yml` files.
 
 Remove the generated collection tree with:
 
@@ -115,11 +119,12 @@ The script installs these checkouts in dependency order with `--force`:
 ../ansible-collection-general
 ../ansible-collection-certificate
 ../ansible-collection-network
+../ansible-collection-services
 ```
 
 Galaxy resolves each checkout's `galaxy.yml` dependencies and leaves already
 installed collections in place. Order matters: general must be present before
-certificate and network resolve it.
+certificate, network and services resolve it.
 
 Override the paths when the checkouts live elsewhere:
 
@@ -127,6 +132,7 @@ Override the paths when the checkouts live elsewhere:
 GENERAL_COLLECTION=/path/to/general \
 CERTIFICATE_COLLECTION=/path/to/certificate \
 NETWORK_COLLECTION=/path/to/network \
+SERVICES_COLLECTION=/path/to/services \
 just collections-install-local
 ```
 
@@ -241,6 +247,7 @@ yq
 | Playbook | Purpose |
 | --- | --- |
 | `github_releases/python-build-standalone.yml` | Install a Python build from `astral-sh/python-build-standalone`, with optional version, release-tag, force, and extra-package variables. |
+| `github_releases/spotifast.yml` | Install `spotifast` from GitHub releases using `ak1ra_lab.general.github_releases_info`. |
 
 The playbook uses `ak1ra_lab.general.github_releases_info` and supports pinning a
 release tag (`python_build_standalone_release_tag`), forcing a reinstall
@@ -284,9 +291,8 @@ inventory to opt into Apprise notifications. The Certbot, Cert Spotter and
 mihomo-with-Certbot playbooks install Apprise 2.x on the target before
 configuring notifications. They use `/var/lib/apprise/venv/bin/apprise` by
 default. Set the corresponding `*_notify_apprise_bin` to a different path to
-use an existing CLI. These settings require a certificate collection with
-Apprise support. Use the local collection overlay when developing against
-the feature branch.
+use an existing CLI. Apprise notification support is shipped in
+`ak1ra_lab.certificate` `0.3.0`.
 
 ### Composition
 
@@ -294,6 +300,7 @@ the feature branch.
 | --- | --- | --- |
 | `mihomo_client_tproxy.yml` | `mihomo_client` | Install the mihomo binary, deploy `mihomo_client` in TPROXY mode, flush handlers, and apply `nft_tproxy` (redirect DNS) plus opt-in `nft_flow_offload` and `nft_gateway_guard` tables. |
 | `mihomo_server_certbot.yml` | `mihomo_server` | Run the certbot role, install the mihomo binary and deploy the server; the role copies the certbot lineage and installs the renewal hook. |
+| `syncplay_server.yml` | `syncplay_server` | Obtain or renew a TLS lineage via `ak1ra_lab.certificate.certbot` and deploy `ak1ra_lab.services.syncplay_server` with systemd `LoadCredential=` TLS and a standalone renewal deploy hook. |
 
 `mihomo_client.yml` and `mihomo_client_tproxy.yml` are alternative entry points
 for the client role. Use `mihomo_client.yml` for the self-contained TUN stack,
@@ -313,8 +320,8 @@ the local connection and keeps `./inventory` a valid inventory source. Real
 inventory files under `inventory/` are ignored: add `inventory/hosts.yml`,
 `group_vars/`, and `host_vars/` locally, or use `~/.ansible/inventory` / `-i`.
 Keep the group names the playbooks default to (`debian`, `docker`,
-`cloud_image_vms`, `mihomo_client`, `mihomo_server`, `acme_dns`, `certbot`),
-or override `playbook_hosts`. Do not target the example host from real
+`cloud_image_vms`, `mihomo_client`, `mihomo_server`, `acme_dns`, `certbot`,
+`certspotter`, `syncplay_server`), or override `playbook_hosts`. Do not target the example host from real
 playbooks.
 
 Hand-managed variables live in `inventory/group_vars/` and
@@ -408,9 +415,10 @@ mihomo_server_tls_key_path: /etc/ssl/private/node01/privkey.pem
 Run the local checks before committing:
 
 ```shell
-just lint    # ansible-lint (production profile)
-just syntax  # ansible-playbook --syntax-check over every playbook
-just all     # lint, then syntax
+just lint        # ansible-lint (production profile)
+just syntax      # ansible-playbook --syntax-check over every playbook
+just all         # lint, then syntax
+just secret-scan # scan master and dev history with trufflehog
 ```
 
 `just syntax` recurses through `playbooks/`, so nested recipes such as

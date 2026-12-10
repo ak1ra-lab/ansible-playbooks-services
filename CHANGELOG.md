@@ -17,6 +17,12 @@ and this project adheres to
   as inline playbook tasks.
 - `playbooks/apt_repository/README.md` with the package matrix, keyring audit,
   migration notes, and remaining expansion backlog.
+- `playbooks/certspotter.yml`, `playbooks/mihomo_client_tproxy.yml`,
+  `playbooks/github_releases/spotifast.yml`, and `playbooks/syncplay_server.yml`.
+- Optional Apprise 2.x provisioning in `playbooks/certbot.yml`,
+  `playbooks/certspotter.yml`, and `playbooks/mihomo_server_certbot.yml`.
+- `just secret-scan` recipe to scan the `master` and `dev` branches with
+  `trufflehog` while skipping private inventory branches.
 
 ### Changed
 
@@ -29,13 +35,12 @@ and this project adheres to
   local-connection host in `inventory/hosts.example.yml`; real inventory files
   under `inventory/` remain ignored.
 - `collections/requirements.yml` now pins the published
-  `ak1ra_lab.general` `0.5.0`, `ak1ra_lab.network` `0.5.0`, and
-  `ak1ra_lab.certificate` `0.2.0`, so the apt recipes no longer require the
-  local collection overlay.
-- `just collections-install-local` installs the sibling general, certificate
-  and network checkouts in dependency order with `--force` and lets Galaxy
-  resolve the dependencies declared in their `galaxy.yml` files. The separate
-  `collections/requirements-deps.yml` file is no longer needed.
+  `ak1ra_lab.general` `0.6.0`, `ak1ra_lab.network` `0.6.0`,
+  `ak1ra_lab.certificate` `0.3.0`, and `ak1ra_lab.services` `0.1.0`.
+- `just collections-install-local` installs the sibling general, certificate,
+  network, and services checkouts in dependency order with `--force` and lets
+  Galaxy resolve the dependencies declared in their `galaxy.yml` files. The
+  separate `collections/requirements-deps.yml` file is no longer needed.
 - The mihomo server's generated client-node artifact is now
   `config/client_outbounds/<host>.proxies.yml` (previously `.yaml`), matching
   the controller-artifact `.yml` convention. Update local

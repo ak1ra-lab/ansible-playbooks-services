@@ -9,8 +9,10 @@
 # `just all`.
 collections:
   - name: ak1ra_lab.general
-    version: "0.5.0"
+    version: "0.6.0"
   - name: ak1ra_lab.network
-    version: "0.5.0"
+    version: "0.6.0"
   - name: ak1ra_lab.certificate
-    version: "0.2.0"
+    version: "0.3.0"
+  - name: ak1ra_lab.services
+    version: "0.1.0"

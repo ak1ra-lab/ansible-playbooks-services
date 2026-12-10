@@ -37,6 +37,7 @@ just collections-install-local
 GENERAL_COLLECTION=/path/to/ansible-collection-general \
 CERTIFICATE_COLLECTION=/path/to/ansible-collection-certificate \
 NETWORK_COLLECTION=/path/to/ansible-collection-network \
+SERVICES_COLLECTION=/path/to/ansible-collection-services \
 just collections-install-local
 ```
 
@@ -92,6 +93,7 @@ Run the local checks before committing:
 just lint
 just syntax
 just all
+just secret-scan
 ```
 
 `just lint` runs `ansible-lint` with the production profile. `just syntax`
