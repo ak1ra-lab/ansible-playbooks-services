@@ -6,11 +6,11 @@
 #           Galaxy resolves the transitive dependencies declared in each
 #           collection's galaxy.yml.
 #
-#   local   Install the sibling general, certificate and network checkouts in
-#           dependency order. Their galaxy.yml dependencies are resolved from
-#           Galaxy, while already installed collections are left in place.
-#           Local mode is only for local co-development and is never used by
-#           CI or release workflows.
+#   local   Install the sibling general, certificate, network and services
+#           checkouts in dependency order. Their galaxy.yml dependencies are
+#           resolved from Galaxy, while already installed collections are left
+#           in place. Local mode is only for local co-development and is never
+#           used by CI or release workflows.
 
 set -o errexit -o nounset
 
@@ -29,7 +29,8 @@ case "${mode}" in
         general="${GENERAL_COLLECTION:-${project_root}/../ansible-collection-general}"
         certificate="${CERTIFICATE_COLLECTION:-${project_root}/../ansible-collection-certificate}"
         network="${NETWORK_COLLECTION:-${project_root}/../ansible-collection-network}"
-        declare -a collections=("${general}" "${certificate}" "${network}")
+        services="${SERVICES_COLLECTION:-${project_root}/../ansible-collection-services}"
+        declare -a collections=("${general}" "${certificate}" "${network}" "${services}")
 
         for collection in "${collections[@]}"; do
             if [[ ! -d "${collection}" ]]; then
@@ -39,9 +40,9 @@ case "${mode}" in
         done
 
         # Dependency order matters: general must be installed before
-        # certificate and network resolve it from galaxy.yml. --force rebuilds
-        # each local checkout; already-installed Galaxy dependencies are left
-        # in place.
+        # certificate, network and services resolve it from galaxy.yml.
+        # --force rebuilds each local checkout; already-installed Galaxy
+        # dependencies are left in place.
         for collection in "${collections[@]}"; do
             "${galaxy_bin}" collection install \
                 --force \
