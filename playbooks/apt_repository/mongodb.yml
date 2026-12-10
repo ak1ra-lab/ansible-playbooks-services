@@ -6,9 +6,10 @@
 #   4B07 52C1 BCA2 38C0 B4EE 14DC 41DE 058A 4E7D CA05
 # 9.0 signing key: https://pgp.mongodb.com/server-9.asc
 #   B3B4 2B6C 39E5 CDDE C0A2 7E3C F366 D55B 602E 502D
-# Last verified: 2026-11-03
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - mongodb
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     mongodb_version: "9.0"
@@ -16,13 +17,16 @@
       "8.0": https://pgp.mongodb.com/server-8.0.asc
       "8.2": https://pgp.mongodb.com/server-8.0.asc
       "9.0": https://pgp.mongodb.com/server-9.asc
+    mongodb_components:
+      debian: main
+      ubuntu: multiverse
     apt_repository_name: "mongodb-server-{{ mongodb_version | replace('.', '-') }}"
     apt_repository_uris:
-      - https://repo.mongodb.org/apt/debian
+      - "https://repo.mongodb.org/apt/{{ ansible_facts['distribution'] | lower }}"
     apt_repository_suites:
       - "{{ ansible_facts['distribution_release'] }}/mongodb-org/{{ mongodb_version }}"
     apt_repository_components:
-      - main
+      - "{{ mongodb_components[ansible_facts['distribution'] | lower] }}"
     apt_repository_keyring:
       url: "{{ mongodb_signing_keys[mongodb_version] }}"
       dest: "/etc/apt/keyrings/mongodb-server-{{ mongodb_version }}.asc"
@@ -38,6 +42,12 @@
     apt_hold_packages: []
 
   tasks:
+    - name: "Assert the target distribution is supported by MongoDB"
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] | lower in mongodb_components
+        fail_msg: "This recipe supports Debian and Ubuntu only"
+
     - name: assert the MongoDB version has a signing key mapping
       ansible.builtin.assert:
         that:

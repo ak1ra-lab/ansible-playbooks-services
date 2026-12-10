@@ -4,15 +4,16 @@
 # pub   rsa4096 2016-03-30 [SC]
 #       177F 4010 FE56 CA33 3630 0305 F165 6F24 C74C D1D8
 # uid           MariaDB Signing Key <signing-key@mariadb.org>
-# Last verified: 2026-11-03
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - mariadb
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     mariadb_version: "11.8"
     apt_repository_name: mariadb
     apt_repository_uris:
-      - "https://dlm.mariadb.com/repo/mariadb-server/{{ mariadb_version }}/repo/debian"
+      - "https://dlm.mariadb.com/repo/mariadb-server/{{ mariadb_version }}/repo/{{ ansible_facts['distribution'] | lower }}"
     apt_repository_suites:
       - "{{ ansible_facts['distribution_release'] }}"
     apt_repository_components:
