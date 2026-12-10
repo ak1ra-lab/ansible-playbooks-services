@@ -1,7 +1,12 @@
 ---
-# https://pkg.jenkins.io/debian/
+# https://pkg.jenkins.io/debian-stable/
+# $ curl -sL https://pkg.jenkins.io/debian/jenkins.io-2026.key | gpg --show-keys
+#       5E38 6EAD B55F 0150 4CAE 8BCF 7198 F4B7 14AB FC68
+# uid           Jenkins Project <jenkinsci-board@googlegroups.com>
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - jenkins
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     apt_repository_name: jenkins-io
@@ -9,8 +14,7 @@
       - https://pkg.jenkins.io/debian-stable
     apt_repository_suites:
       - binary/
-    apt_repository_components:
-      - ''
+    apt_repository_components: []
     apt_repository_keyring:
       url: https://pkg.jenkins.io/debian/jenkins.io-2026.key
       dest: /etc/apt/keyrings/jenkins.io-2026.asc
