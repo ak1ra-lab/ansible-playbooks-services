@@ -84,6 +84,12 @@ collection changes. Do not add a sibling-checkout fallback to CI.
 | `nvidia-container-toolkit` | NVIDIA container toolkit | `nvidia-container-toolkit` |
 | `microsoft-edge` | Microsoft Edge | `microsoft-edge-stable` |
 
+## Additional recipes
+
+| Recipe | Repository | Packages | Notes |
+| --- | --- | --- | --- |
+| `plenty-packages` | `pkgs.plenty.is` | repo only; `hyprmoncfg`, `spotifast`, `takt`, `tonepush`, `zapfast` listed in comments | Uses upstream `plenty.sources` and `plenty.gpg` names; `amd64` and `arm64` |
+
 ## Key audit
 
 Verified on 2026-11-03 by downloading each key URL and checking the repository

@@ -163,7 +163,7 @@ ansible-playbook playbooks/mihomo_server.yml \
   -e playbook_hosts=mihomo_server
 ```
 
-### `apt_repository` recipes (34)
+### `apt_repository` recipes (35)
 
 Each recipe configures one third-party apt repository through
 `ak1ra_lab.general.apt_repository`, then optionally installs packages and applies
@@ -198,6 +198,7 @@ nodesource
 nvidia-container-toolkit
 opentofu
 php-sury
+plenty-packages
 postgresql
 pve-no-subscription
 redis
