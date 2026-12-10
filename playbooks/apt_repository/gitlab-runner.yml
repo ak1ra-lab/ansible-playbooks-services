@@ -6,9 +6,10 @@
 #       F640 3F65 44A3 8863 DAA0 B6E0 3F01 618A 5131 2F3F
 # uid           GitLab B.V. (package repository signing key) <packages@gitlab.com>
 # The gitlab-runner package is shared by GitLab CE and EE.
-# Last verified: 2026-11-03
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - gitlab-runner
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     apt_repository_name: gitlab-runner
@@ -24,16 +25,11 @@
     apt_repository_pinning:
       - packages: ["*"]
         pin:
-          release:
-            origin: packages.gitlab.com/runner/gitlab-runner
-            codename: "{{ ansible_facts['distribution_release'] }}"
-            component: main
+          site: packages.gitlab.com
         priority: 900
     apt_repository_unattended_upgrades:
       origins_patterns:
-        - origin: packages.gitlab.com/runner/gitlab-runner
-          codename: "{{ ansible_facts['distribution_release'] }}"
-          component: main
+        - site: packages.gitlab.com
     apt_packages:
       - gitlab-runner
     apt_hold_packages: []
