@@ -4,9 +4,10 @@
 # pub   rsa3072 2019-03-18 [SC] [expires: 2028-02-04]
 #       1505 8500 A023 5D97 F5D1 0063 B188 E2B6 95BD 4743
 # uid           DEB.SURY.ORG Automatic Signing Key <deb@sury.org>
-# Last verified: 2026-11-03
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - php-sury
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     php_version: "8.5"
@@ -19,7 +20,7 @@
       - main
     apt_repository_keyring:
       url: https://packages.sury.org/php/apt.gpg
-      dest: /etc/apt/keyrings/sury-php.asc
+      dest: /etc/apt/keyrings/sury-php.gpg
     apt_repository_pinning:
       - packages: ["*"]
         pin:
