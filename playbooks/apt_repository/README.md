@@ -103,6 +103,18 @@ Verified on 2026-11-03 by downloading each key URL and checking the repository
 | `microsoft` | Trixie uses `microsoft-2025.asc`; VSCode and Edge still use `microsoft.asc`. |
 | Other recipes | Key fingerprints matched the existing comments. |
 
+Re-audited on 2026-12-11 across Debian 12 (`bookworm`), Debian 13 (`trixie`),
+and Ubuntu 22.04/24.04/26.04 (`jammy`/`noble`/`resolute`):
+
+| Recipe | Fix |
+| --- | --- |
+| `virtualbox` | Fixed URI to `/virtualbox/debian` (Oracle publishes both Debian and Ubuntu suites under `/debian`; `/ubuntu` returns 404). |
+| `nodesource` / `php-sury` | Matched keyring destination extensions to upstream formats (`nodesource.asc` is armored; `sury-php.gpg` is binary OpenPGP) so `apt` 2.x (`gpgv`) verifies them reliably. |
+| `mariadb` / `mongodb` / `tailscale` | Replaced hardcoded `/debian` paths with distribution-aware URIs (and `main` vs `multiverse` component selection for MongoDB) to support Ubuntu targets. |
+| `gitlab-ce` / `gitlab-ee` / `gitlab-runner` | Switched pinning and unattended-upgrades matching to `site: packages.gitlab.com`; Ubuntu 26.04 (`resolute`) repositories migrated to Pulp 3 and emit `Origin: Pulp 3`. |
+| `jenkins` | Changed `apt_repository_components` from `['']` to `[]` so the flat `binary/` DEB822 stanza omits `Components:`. |
+| `deb-multimedia-org` / `pve-no-subscription` | Added pre-role Debian distribution assertions (neither upstream publishes Ubuntu repositories). |
+
 ## Migration notes
 
 Removed recipes:
