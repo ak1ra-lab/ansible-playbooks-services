@@ -7,9 +7,10 @@
 # pub   rsa4096 2014-03-05 [SC]
 #       A401 FF99 368F A1F9 8152 DE75 5C80 8C2B 6555 8117
 # uid           Christian Marillat <marillat@debian.org>
-# Last verified: 2026-11-03
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - deb-multimedia-org
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     apt_repository_name: deb-multimedia-org
@@ -29,6 +30,12 @@
     apt_hold_packages: []
 
   tasks:
+    - name: "Assert the target distribution is Debian"
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Debian'
+        fail_msg: "This recipe supports Debian only"
+
     - name: apply ak1ra_lab.general.apt_repository role
       ansible.builtin.import_role:
         name: ak1ra_lab.general.apt_repository

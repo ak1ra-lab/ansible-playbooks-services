@@ -1,8 +1,12 @@
 ---
 # https://enterprise.proxmox.com/debian/
 # https://pve.proxmox.com/wiki/Package_Repositories#sysadmin_no_subscription_repo
+# bookworm key: F4E1 36C6 7CDC E41A E6DE 6FC8 1140 AF8F 639E 0C39
+# trixie key:   24B3 0F06 ECC1 836A 4E5E FECB A7BC D142 0BFE 778E
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - pve-no-subscription
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     apt_repository_name: pve-no-subscription
@@ -29,6 +33,12 @@
     apt_hold_packages: []
 
   tasks:
+    - name: "Assert the target distribution is Debian"
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['distribution'] == 'Debian'
+        fail_msg: "This recipe supports Debian only"
+
     - name: apply ak1ra_lab.general.apt_repository role
       ansible.builtin.import_role:
         name: ak1ra_lab.general.apt_repository
