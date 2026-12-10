@@ -1,19 +1,21 @@
 ---
 # https://www.virtualbox.org/wiki/Linux_Downloads
+# Oracle publishes both Debian and Ubuntu suites under /virtualbox/debian.
 # Trixie publishes virtualbox-7.1 and virtualbox-7.2.
 # $ curl -sL https://www.virtualbox.org/download/oracle_vbox_2016.asc | gpg
 # pub   rsa4096 2016-04-22 [SC]
 #       B9F8 D658 297A F3EF C18D 5CDF A2F6 83C5 2980 AECF
 # uid           Oracle Corporation (VirtualBox archive signing key) <info@virtualbox.org>
-# Last verified: 2026-11-03
+# Last verified: 2026-12-11
 - name: ak1ra_lab.general.apt_repository - virtualbox
   hosts: "{{ playbook_hosts | default('localhost') }}"
+  gather_facts: true
   become: true
   vars:
     virtualbox_version: "7.2"
     apt_repository_name: virtualbox
     apt_repository_uris:
-      - "https://download.virtualbox.org/virtualbox/{{ ansible_facts['distribution'] | lower }}"
+      - https://download.virtualbox.org/virtualbox/debian
     apt_repository_suites:
       - "{{ ansible_facts['distribution_release'] }}"
     apt_repository_components:
